@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZOIA Living — Reservations Dashboard Version II</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0b1120;--surface:#111827;--card:#1e2a3b;--card2:#172032;
+  --border:#1f3050;--border2:#2a4060;
+  --text:#f0f4ff;--text2:#8ba3c7;--text3:#4a6280;
+  --accent:#3b82f6;--accent2:#60a5fa;--green:#10b981;--yellow:#f59e0b;
+  --red:#ef4444;--purple:#8b5cf6;--teal:#14b8a6;--orange:#f97316;
+  --zoia-gold:#c9a227;--zoia-teal:#0e9f8e;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:13px;}
+
+/* HEADER */
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;}
+.logo-block{display:flex;align-items:center;gap:14px;}
+.logo-mark{width:38px;height:38px;background:linear-gradient(135deg,var(--zoia-gold),#e8c44a);border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;color:#0b1120;}
+.logo-text{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:600;letter-spacing:-.3px;}
+.logo-text span{color:var(--zoia-gold);}
+.logo-sub{font-size:11px;color:var(--text2);margin-top:1px;font-weight:400;}
+.header-tags{display:flex;gap:8px;align-items:center;}
+.tag{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:500;border:1px solid;}
+.tag-blue{border-color:var(--accent);color:var(--accent2);background:rgba(59,130,246,.08);}
+.tag-gold{border-color:var(--zoia-gold);color:var(--zoia-gold);background:rgba(201,162,39,.08);}
+.header-date{font-size:11px;color:var(--text2);text-align:right;}
+
+/* FILTERS */
+.filters{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 32px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+.filter-group{display:flex;align-items:center;gap:6px;}
+.filter-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);font-weight:500;white-space:nowrap;}
+select,.ms-trigger{background:var(--card);border:1px solid var(--border2);color:var(--text);padding:5px 10px;border-radius:6px;font-family:'Inter',sans-serif;font-size:12px;cursor:pointer;outline:none;transition:border-color .15s;}
+select:hover,.ms-trigger:hover{border-color:var(--accent);}
+.dropdown-wrap{position:relative;}
+.ms-trigger{display:inline-flex;align-items:center;gap:4px;}
+.dd-menu{display:none;position:absolute;top:calc(100%+4px);left:0;background:var(--card);border:1px solid var(--border2);border-radius:8px;padding:6px;min-width:170px;z-index:300;max-height:280px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.dd-menu.open{display:block;}
+.dd-item{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:5px;cursor:pointer;font-size:12px;color:var(--text);}
+.dd-item:hover{background:rgba(59,130,246,.1);}
+.dd-item input{accent-color:var(--accent);cursor:pointer;}
+.dd-actions{display:flex;gap:6px;padding:4px 2px 6px;border-bottom:1px solid var(--border);margin-bottom:4px;}
+.dd-btn{font-size:10px;color:var(--accent2);background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;padding:2px 5px;border-radius:3px;}
+.dd-btn:hover{background:rgba(59,130,246,.15);}
+
+/* KPI GRID */
+.main{padding:20px 32px;}
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:24px;}
+.kpi{background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:14px;position:relative;overflow:hidden;}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi-rev::before{background:linear-gradient(90deg,var(--zoia-gold),transparent);}
+.kpi-ytd::before{background:linear-gradient(90deg,var(--accent),transparent);}
+.kpi-adr::before{background:linear-gradient(90deg,var(--yellow),transparent);}
+.kpi-occ::before{background:linear-gradient(90deg,var(--teal),transparent);}
+.kpi-wpick::before{background:linear-gradient(90deg,var(--green),transparent);}
+.kpi-mpick::before{background:linear-gradient(90deg,var(--purple),transparent);}
+.kpi-label{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);font-weight:500;margin-bottom:6px;}
+.kpi-val{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600;color:var(--text);line-height:1;margin-bottom:4px;}
+.kpi-sub{font-size:10px;color:var(--text2);}
+.kpi-delta{font-size:10px;font-weight:600;}
+.up{color:var(--green);} .down{color:var(--red);} .neu{color:var(--text2);}
+.pickup-mini{margin-top:6px;display:flex;flex-direction:column;gap:2px;}
+.pickup-mini-row{display:flex;justify-content:space-between;font-size:9px;color:var(--text2);}
+
+/* CHARTS SECTION */
+.charts-grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px;}
+.charts-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+.chart-card{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:18px;}
+.chart-title{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.chart-sub{font-size:11px;color:var(--text2);margin-bottom:14px;}
+.chart-container{position:relative;height:200px;}
+
+/* NARRATIVE */
+.insight-row{margin-top:14px;border-top:1px solid var(--border);padding-top:12px;display:flex;gap:8px;flex-wrap:wrap;}
+.ins-box{display:flex;align-items:flex-start;gap:9px;background:var(--card2);border:1px solid var(--border);border-left:3px solid;border-radius:8px;padding:9px 12px;flex:1;min-width:160px;}
+.ins-box.ins-green{border-left-color:var(--green);}
+.ins-box.ins-red{border-left-color:var(--red);}
+.ins-box.ins-yellow{border-left-color:var(--yellow);}
+.ins-box.ins-blue{border-left-color:var(--accent);}
+.ins-box.ins-teal{border-left-color:var(--teal);}
+.ins-box.ins-purple{border-left-color:var(--purple);}
+.ins-icon{font-size:15px;line-height:1;margin-top:1px;flex-shrink:0;}
+.ins-title{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;color:var(--text);margin-bottom:2px;line-height:1.3;}
+.ins-body{font-size:10px;color:var(--text2);line-height:1.4;}
+
+/* PICKUP SECTION */
+.pickup-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.pickup-card{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:18px;}
+.pickup-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;}
+.pickup-table th{text-align:left;padding:6px 8px;color:var(--text2);font-size:10px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);font-weight:500;}
+.pickup-table td{padding:7px 8px;border-bottom:1px solid rgba(31,48,80,.6);color:var(--text);}
+.pickup-table tr:hover td{background:rgba(59,130,246,.04);}
+.pickup-table .bld{color:var(--accent2);font-weight:500;}
+.pickup-table .month-col{color:var(--text2);font-size:11px;}
+.pickup-val{font-family:'Space Grotesk',sans-serif;font-weight:600;color:var(--green);}
+
+/* TABLE */
+.table-section{background:var(--card);border:1px solid var(--border2);border-radius:12px;overflow:hidden;}
+.table-header{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.table-scroll{overflow-x:auto;}
+table.main-table{width:100%;border-collapse:collapse;font-size:12px;}
+table.main-table th{padding:9px 10px;text-align:center;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);font-weight:500;border-bottom:1px solid var(--border);white-space:nowrap;border-right:1px solid rgba(31,48,80,.5);background:var(--card2);}
+table.main-table th:last-child{border-right:none;}
+table.main-table td{padding:9px 10px;border-bottom:1px solid rgba(31,48,80,.4);border-right:1px solid rgba(31,48,80,.3);text-align:center;vertical-align:middle;}
+table.main-table td:last-child{border-right:none;}
+table.main-table tr:last-child td{border-bottom:none;}
+table.main-table tr:hover td{background:rgba(59,130,246,.04)!important;}
+.sticky{position:sticky;left:0;z-index:5;background:var(--card)!important;}
+tr:hover .sticky{background:rgba(30,42,59,1)!important;}
+.month-name{font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--text);text-align:left;min-width:100px;}
+.total-row td{background:var(--card2)!important;font-weight:700;border-top:1px solid var(--border2);}
+.v{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;color:var(--text);}
+.vs{font-size:9px;font-weight:500;}
+.vs-ok{color:var(--green);} .vs-warn{color:var(--yellow);} .vs-bad{color:var(--red);} .vs-na{color:var(--text3);}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-bottom:2px;}
+.dot-g{background:var(--green);} .dot-y{background:var(--yellow);} .dot-r{background:var(--red);} .dot-n{background:var(--text3);}
+.mc{display:flex;flex-direction:column;align-items:center;gap:1px;}
+th.rev-hdr{color:var(--zoia-gold);} th.occ-hdr{color:var(--teal);} th.adr-hdr{color:var(--yellow);}
+th.grp-border{border-left:2px solid var(--border2)!important;}
+td.grp-border{border-left:2px solid rgba(31,48,80,.6);}
+.owner-pill{display:inline-block;font-size:9px;padding:1px 6px;border-radius:10px;font-weight:600;}
+.yt{background:rgba(245,158,11,.15);color:#fbbf24;}
+.ch{background:rgba(139,92,246,.15);color:#a78bfa;}
+.zo{background:rgba(20,184,166,.15);color:#2dd4bf;}
+.legend-bar{display:flex;gap:14px;padding:10px 16px;border-top:1px solid var(--border);flex-wrap:wrap;font-size:10px;color:var(--text2);align-items:center;}
+.leg-item{display:flex;align-items:center;gap:4px;}
+@media(max-width:900px){.kpi-grid{grid-template-columns:1fr 1fr 1fr;}.charts-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-block">
+    <div class="logo-mark">ZL</div>
+    <div>
+      <div class="logo-text">ZOIA <span>Living</span></div>
+      <div class="logo-sub">Reservations Performance Dashboard — Version II</div>
+    </div>
+  </div>
+  <div class="header-tags">
+    <span class="tag tag-gold">✓ Jan–May OTB</span>
+    <span class="tag tag-blue">⚡ Jun–Dec Forecast</span>
+  </div>
+  <div class="header-date" id="headerDate">FY 2026 · Data as of May 11, 2026</div>
+</div>
+
+<div class="filters">
+  <div class="filter-group">
+    <span class="filter-label">Owner</span>
+    <select id="ownerFilter" onchange="render()">
+      <option value="ALL">All Owners</option>
+      <option value="Yellow Tree">Yellow Tree</option>
+      <option value="Chenavari">Chenavari</option>
+      <option value="ZOIA">ZOIA</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Building</span>
+    <div class="dropdown-wrap">
+      <button class="ms-trigger" id="bldTrigger" onclick="toggleDD('bldMenu')">All Buildings ▾</button>
+      <div class="dd-menu" id="bldMenu">
+        <div class="dd-actions">
+          <button class="dd-btn" onclick="selAll('bld')">All</button>
+          <button class="dd-btn" onclick="selNone('bld')">None</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Building Type</span>
+    <div class="dropdown-wrap">
+      <button class="ms-trigger" id="typeTrigger" onclick="toggleDD('typeMenu')">All Types ▾</button>
+      <div class="dd-menu" id="typeMenu">
+        <div class="dd-actions">
+          <button class="dd-btn" onclick="selAll('type')">All</button>
+          <button class="dd-btn" onclick="selNone('type')">None</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Month</span>
+    <select id="monthFilter" onchange="render()">
+      <option value="ALL">All Months</option>
+      <option>January</option><option>February</option><option>March</option>
+      <option>April</option><option>May</option><option>June</option>
+      <option>July</option><option>August</option><option>September</option>
+      <option>October</option><option>November</option><option>December</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Lease</span>
+    <select id="leaseFilter" onchange="render()">
+      <option value="ALL">All Leases</option>
+      <option value="SHORT">Short Term</option>
+      <option value="LONG">Mid / Long Term</option>
+    </select>
+  </div>
+</div>
+
+<div class="main">
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi kpi-rev">
+      <div class="kpi-label">Total Revenue OTB</div>
+      <div class="kpi-val" id="kRevTotal">—</div>
+      <div class="kpi-delta" id="kRevDelta"></div>
+    </div>
+    <div class="kpi kpi-ytd">
+      <div class="kpi-label">YTD Revenue <span style="opacity:.7">Jan–May</span></div>
+      <div class="kpi-val" id="kYTD">—</div>
+      <div class="kpi-delta" id="kYTDDelta"></div>
+    </div>
+    <div class="kpi kpi-adr">
+      <div class="kpi-label">Blended ADR</div>
+      <div class="kpi-val" id="kADR">—</div>
+      <div class="kpi-delta" id="kADRDelta"></div>
+    </div>
+    <div class="kpi kpi-occ">
+      <div class="kpi-label">YTD Occupancy <span style="opacity:.7">Jan–May</span></div>
+      <div class="kpi-val" id="kOcc">—</div>
+      <div class="kpi-delta" id="kOccDelta"></div>
+    </div>
+    <div class="kpi kpi-wpick">
+      <div class="kpi-label">Weekly Pick-up <span style="opacity:.7">last 7 days</span></div>
+      <div class="kpi-val" id="kWPick">—</div>
+      <div class="pickup-mini" id="kWPickMini"></div>
+    </div>
+    <div class="kpi kpi-mpick">
+      <div class="kpi-label">Monthly Pick-up <span style="opacity:.7">last 30 days</span></div>
+      <div class="kpi-val" id="kMPick">—</div>
+      <div class="pickup-mini" id="kMPickMini"></div>
+    </div>
+  </div>
+
+  <!-- REVENUE CHART (wide) + OCC CHART -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Monthly Revenue vs Plan</div>
+      <div class="chart-sub">OTB revenue (bars) vs original budget (dashed) · Jan–Dec 2026</div>
+      <div class="chart-container"><canvas id="revChart"></canvas></div>
+      <div class="insight-row" id="narr_rev"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">YTD Occupancy by Month</div>
+      <div class="chart-sub">Actual OTB % vs Plan % · Jan–Dec</div>
+      <div class="chart-container"><canvas id="occChart"></canvas></div>
+      <div class="insight-row" id="narr_occ"></div>
+    </div>
+  </div>
+
+  <!-- ADR + LEASE MIX + BUILDING REV -->
+  <div class="charts-grid-3">
+    <div class="chart-card">
+      <div class="chart-title">ADR Trend vs Plan</div>
+      <div class="chart-sub">Average Daily Rate · OTB vs budget (€)</div>
+      <div class="chart-container"><canvas id="adrChart"></canvas></div>
+      <div class="insight-row" id="narr_adr"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Short vs Mid/Long Revenue</div>
+      <div class="chart-sub">Lease type revenue mix · OTB (€)</div>
+      <div class="chart-container"><canvas id="leaseChart"></canvas></div>
+      <div class="insight-row" id="narr_lease"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Revenue by Building Type</div>
+      <div class="chart-sub">Stabilized · Ramp-up · New OTB vs Plan</div>
+      <div class="chart-container"><canvas id="typeChart"></canvas></div>
+      <div class="insight-row" id="narr_type"></div>
+    </div>
+  </div>
+
+  <!-- PICKUP TABLES -->
+  <div class="pickup-grid">
+    <div class="pickup-card">
+      <div class="chart-title">Weekly Pick-up — Top Movers</div>
+      <div class="chart-sub">Reservations booked in the last 7 days · by stay month</div>
+      <table class="pickup-table"><thead><tr><th>Building</th><th>Month</th><th>Revenue</th></tr></thead>
+      <tbody id="weeklyPickupTbl"></tbody></table>
+      <div class="insight-row" id="narr_wpick" style="margin-top:10px;"></div>
+    </div>
+    <div class="pickup-card">
+      <div class="chart-title">Monthly Pick-up — Top Movers</div>
+      <div class="chart-sub">Reservations booked in the last 30 days · by stay month</div>
+      <table class="pickup-table"><thead><tr><th>Building</th><th>Month</th><th>Revenue</th></tr></thead>
+      <tbody id="monthlyPickupTbl"></tbody></table>
+      <div class="insight-row" id="narr_mpick" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- FULL DATA TABLE -->
+  <div class="table-section">
+    <div class="table-header">
+      <div>
+        <div class="chart-title">Full Performance Table</div>
+        <div class="chart-sub">All buildings × months · Revenue, Occupancy, ADR vs Plan &amp; Prior Year</div>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table class="main-table">
+        <thead>
+          <tr>
+            <th rowspan="2" class="sticky" style="text-align:left;min-width:100px;">Month</th>
+            <th colspan="5" class="rev-hdr grp-border">Revenue (€)</th>
+            <th colspan="5" class="occ-hdr grp-border">Occupancy %</th>
+            <th colspan="5" class="adr-hdr grp-border">ADR (€)</th>
+          </tr>
+          <tr>
+            <th class="rev-hdr grp-border">OTB</th><th class="rev-hdr">Plan</th><th class="rev-hdr">LY</th><th class="rev-hdr">vs Plan</th><th class="rev-hdr">vs PY</th>
+            <th class="occ-hdr grp-border">OTB</th><th class="occ-hdr">Plan</th><th class="occ-hdr">LY</th><th class="occ-hdr">vs Plan</th><th class="occ-hdr">vs PY</th>
+            <th class="adr-hdr grp-border">OTB</th><th class="adr-hdr">Plan</th><th class="adr-hdr">LY</th><th class="adr-hdr">vs Plan</th><th class="adr-hdr">vs PY</th>
+          </tr>
+        </thead>
+        <tbody id="mainTbody"></tbody>
+      </table>
+    </div>
+    <div class="legend-bar">
+      <span class="leg-item"><span class="dot dot-g"></span> On/above Plan</span>
+      <span class="leg-item"><span class="dot dot-y"></span> Watch zone</span>
+      <span class="leg-item"><span class="dot dot-r"></span> Below Plan</span>
+      <span class="leg-item"><span class="dot dot-n"></span> No benchmark</span>
+      <span style="margin-left:auto;display:flex;gap:8px;">
+        <span class="owner-pill yt">Yellow Tree</span>
+        <span class="owner-pill ch">Chenavari</span>
+        <span class="owner-pill zo">ZOIA</span>
+      </span>
+    </div>
+  </div>
+
+  <div style="height:32px;"></div>
+  <div style="text-align:center;font-size:10px;color:var(--text3);padding-bottom:20px;">
+    ZOIA Living · Reservations Dashboard Version II · FY 2026 · Calculated from PMS extract · CONFIDENTIAL
+  </div>
+</div>
+
+<script>
+const RAW_DATA = [{"Building":"Emper","Owner":"ZOIA","Month":"January","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":713,"Occupancy":0.0,"Revenue_Plan":9646.0,"Revenue_SDLY":0.0,"ADR_Plan":36.13,"ADR_SDLY":0.0,"Occupancy_Plan":33.1,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Emper","Owner":"ZOIA","Month":"February","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":644,"Occupancy":0.0,"Revenue_Plan":16554.0,"Revenue_SDLY":0.0,"ADR_Plan":37.79,"ADR_SDLY":0.0,"Occupancy_Plan":60.2,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Emper","Owner":"ZOIA","Month":"March","Revenue":32868.86,"Revenue_Short":32868.86,"Revenue_Long":0.0,"ADR":49.28,"ADR_Short":49.28,"ADR_Long":0.0,"RoomNights":667.0,"RoomNights_Short":667.0,"RoomNights_Long":0.0,"AvailableNights":713,"Occupancy":93.5,"Revenue_Plan":26243.0,"Revenue_SDLY":0.0,"ADR_Plan":48.69,"ADR_SDLY":0.0,"Occupancy_Plan":66.9,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Emper","Owner":"ZOIA","Month":"April","Revenue":19959.0,"Revenue_Short":19959.0,"Revenue_Long":0.0,"ADR":49.77,"ADR_Short":49.77,"ADR_Long":0.0,"RoomNights":401.0,"RoomNights_Short":401.0,"RoomNights_Long":0.0,"AvailableNights":690,"Occupancy":58.1,"Revenue_Plan":39925.0,"Revenue_SDLY":0.0,"ADR_Plan":64.09,"ADR_SDLY":0.0,"Occupancy_Plan":79.9,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Emper","Owner":"ZOIA","Month":"May","Revenue":2254.0,"Revenue_Short":2254.0,"Revenue_Long":0.0,"ADR":49.0,"ADR_Short":49.0,"ADR_Long":0.0,"RoomNights":46.0,"RoomNights_Short":46.0,"RoomNights_Long":0.0,"AvailableNights":713,"Occupancy":6.5,"Revenue_Plan":44205.0,"Revenue_SDLY":0.0,"ADR_Plan":68.32,"ADR_SDLY":0.0,"Occupancy_Plan":80.3,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Emper","Owner":"ZOIA","Month":"June","Revenue":142.84,"Revenue_Short":142.84,"Revenue_Long":0.0,"ADR":35.71,"ADR_Short":35.71,"ADR_Long":0.0,"RoomNights":4.0,"RoomNights_Short":4.0,"RoomNights_Long":0.0,"AvailableNights":690,"Occupancy":0.6,"Revenue_Plan":49975.0,"Revenue_SDLY":0.0,"ADR_Plan":71.8,"ADR_SDLY":0.0,"Occupancy_Plan":89.2,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Emper","Owner":"ZOIA","Month":"July","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":713,"Occupancy":0.0,"Revenue_Plan":46309.0,"Revenue_SDLY":0.0,"ADR_Plan":70.06,"ADR_SDLY":0.0,"Occupancy_Plan":82.0,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Emper","Owner":"ZOIA","Month":"August","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":713,"Occupancy":0.0,"Revenue_Plan":31156.0,"Revenue_SDLY":0.0,"ADR_Plan":56.96,"ADR_SDLY":0.0,"Occupancy_Plan":67.9,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Emper","Owner":"ZOIA","Month":"September","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":690,"Occupancy":0.0,"Revenue_Plan":48284.0,"Revenue_SDLY":0.0,"ADR_Plan":72.39,"ADR_SDLY":0.0,"Occupancy_Plan":85.5,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Emper","Owner":"ZOIA","Month":"October","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":713,"Occupancy":0.0,"Revenue_Plan":42189.0,"Revenue_SDLY":0.0,"ADR_Plan":63.25,"ADR_SDLY":0.0,"Occupancy_Plan":82.8,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Emper","Owner":"ZOIA","Month":"November","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":690,"Occupancy":0.0,"Revenue_Plan":21393.0,"Revenue_SDLY":0.0,"ADR_Plan":42.2,"ADR_SDLY":0.0,"Occupancy_Plan":65.0,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Emper","Owner":"ZOIA","Month":"December","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":713,"Occupancy":0.0,"Revenue_Plan":23686.0,"Revenue_SDLY":0.0,"ADR_Plan":43.94,"ADR_SDLY":0.0,"Occupancy_Plan":66.9,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Kleo","Owner":"Yellow Tree","Month":"January","Revenue":24818.47,"Revenue_Short":24818.47,"Revenue_Long":0.0,"ADR":47.18,"ADR_Short":47.18,"ADR_Long":0.0,"RoomNights":526.0,"RoomNights_Short":526.0,"RoomNights_Long":0.0,"AvailableNights":682,"Occupancy":77.1,"Revenue_Plan":15331.0,"Revenue_SDLY":0.0,"ADR_Plan":40.99,"ADR_SDLY":0.0,"Occupancy_Plan":54.8,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"Kleo","Owner":"Yellow Tree","Month":"February","Revenue":19896.86,"Revenue_Short":19896.86,"Revenue_Long":0.0,"ADR":46.16,"ADR_Short":46.16,"ADR_Long":0.0,"RoomNights":431.0,"RoomNights_Short":431.0,"RoomNights_Long":0.0,"AvailableNights":616,"Occupancy":70.0,"Revenue_Plan":16689.0,"Revenue_SDLY":0.0,"ADR_Plan":45.11,"ADR_SDLY":0.0,"Occupancy_Plan":60.1,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"Kleo","Owner":"Yellow Tree","Month":"March","Revenue":25033.21,"Revenue_Short":25033.21,"Revenue_Long":0.0,"ADR":59.18,"ADR_Short":59.18,"ADR_Long":0.0,"RoomNights":423.0,"RoomNights_Short":423.0,"RoomNights_Long":0.0,"AvailableNights":682,"Occupancy":62.0,"Revenue_Plan":22649.0,"Revenue_SDLY":0.0,"ADR_Plan":48.92,"ADR_SDLY":0.0,"Occupancy_Plan":67.9,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"Kleo","Owner":"Yellow Tree","Month":"April","Revenue":34246.51,"Revenue_Short":34246.51,"Revenue_Long":0.0,"ADR":70.76,"ADR_Short":70.76,"ADR_Long":0.0,"RoomNights":484.0,"RoomNights_Short":484.0,"RoomNights_Long":0.0,"AvailableNights":660,"Occupancy":73.3,"Revenue_Plan":26175.0,"Revenue_SDLY":0.0,"ADR_Plan":53.64,"ADR_SDLY":0.0,"Occupancy_Plan":73.9,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"Kleo","Owner":"Yellow Tree","Month":"May","Revenue":46049.63,"Revenue_Short":46049.63,"Revenue_Long":0.0,"ADR":114.84,"ADR_Short":114.84,"ADR_Long":0.0,"RoomNights":401.0,"RoomNights_Short":401.0,"RoomNights_Long":0.0,"AvailableNights":682,"Occupancy":58.8,"Revenue_Plan":51526.0,"Revenue_SDLY":0.0,"ADR_Plan":92.34,"ADR_SDLY":0.0,"Occupancy_Plan":81.8,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"Kleo","Owner":"Yellow Tree","Month":"June","Revenue":16681.42,"Revenue_Short":16681.42,"Revenue_Long":0.0,"ADR":114.26,"ADR_Short":114.26,"ADR_Long":0.0,"RoomNights":146.0,"RoomNights_Short":146.0,"RoomNights_Long":0.0,"AvailableNights":660,"Occupancy":22.1,"Revenue_Plan":50715.0,"Revenue_SDLY":0.0,"ADR_Plan":94.09,"ADR_SDLY":0.0,"Occupancy_Plan":81.7,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"Kleo","Owner":"Yellow Tree","Month":"July","Revenue":13128.09,"Revenue_Short":13128.09,"Revenue_Long":0.0,"ADR":83.09,"ADR_Short":83.09,"ADR_Long":0.0,"RoomNights":158.0,"RoomNights_Short":158.0,"RoomNights_Long":0.0,"AvailableNights":682,"Occupancy":23.2,"Revenue_Plan":37380.0,"Revenue_SDLY":0.0,"ADR_Plan":70.4,"ADR_SDLY":0.0,"Occupancy_Plan":77.9,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"Kleo","Owner":"Yellow Tree","Month":"August","Revenue":5235.74,"Revenue_Short":5235.74,"Revenue_Long":0.0,"ADR":75.88,"ADR_Short":75.88,"ADR_Long":0.0,"RoomNights":69.0,"RoomNights_Short":69.0,"RoomNights_Long":0.0,"AvailableNights":682,"Occupancy":10.1,"Revenue_Plan":34481.0,"Revenue_SDLY":0.0,"ADR_Plan":68.01,"ADR_SDLY":0.0,"Occupancy_Plan":74.3,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"Kleo","Owner":"Yellow Tree","Month":"September","Revenue":8065.08,"Revenue_Short":8065.08,"Revenue_Long":0.0,"ADR":112.02,"ADR_Short":112.02,"ADR_Long":0.0,"RoomNights":72.0,"RoomNights_Short":72.0,"RoomNights_Long":0.0,"AvailableNights":660,"Occupancy":10.9,"Revenue_Plan":40851.0,"Revenue_SDLY":0.0,"ADR_Plan":77.37,"ADR_SDLY":0.0,"Occupancy_Plan":80.0,"Occupancy_LY":64.8,"BuildingType":"Ramp-up"},{"Building":"Kleo","Owner":"Yellow Tree","Month":"October","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":682,"Occupancy":0.0,"Revenue_Plan":41017.0,"Revenue_SDLY":0.0,"ADR_Plan":70.96,"ADR_SDLY":0.0,"Occupancy_Plan":84.8,"Occupancy_LY":60.5,"BuildingType":"Ramp-up"},{"Building":"Kleo","Owner":"Yellow Tree","Month":"November","Revenue":1028.88,"Revenue_Short":1028.88,"Revenue_Long":0.0,"ADR":171.48,"ADR_Short":171.48,"ADR_Long":0.0,"RoomNights":6.0,"RoomNights_Short":6.0,"RoomNights_Long":0.0,"AvailableNights":660,"Occupancy":0.9,"Revenue_Plan":25036.0,"Revenue_SDLY":0.0,"ADR_Plan":52.93,"ADR_SDLY":0.0,"Occupancy_Plan":71.7,"Occupancy_LY":39.3,"BuildingType":"Ramp-up"},{"Building":"Kleo","Owner":"Yellow Tree","Month":"December","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":682,"Occupancy":0.0,"Revenue_Plan":27850.0,"Revenue_SDLY":0.0,"ADR_Plan":54.5,"ADR_SDLY":0.0,"Occupancy_Plan":74.9,"Occupancy_LY":44.5,"BuildingType":"Ramp-up"},{"Building":"Kookaki","Owner":"Yellow Tree","Month":"January","Revenue":8443.94,"Revenue_Short":8443.94,"Revenue_Long":0.0,"ADR":57.44,"ADR_Short":57.44,"ADR_Long":0.0,"RoomNights":147.0,"RoomNights_Short":147.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":67.7,"Revenue_Plan":8258.0,"Revenue_SDLY":552.99,"ADR_Plan":0.0,"ADR_SDLY":46.08,"Occupancy_Plan":78.5,"Occupancy_LY":38.7,"BuildingType":"Stabilized"},{"Building":"Kookaki","Owner":"Yellow Tree","Month":"February","Revenue":8707.7,"Revenue_Short":8707.7,"Revenue_Long":0.0,"ADR":70.22,"ADR_Short":70.22,"ADR_Long":0.0,"RoomNights":124.0,"RoomNights_Short":124.0,"RoomNights_Long":0.0,"AvailableNights":196,"Occupancy":63.3,"Revenue_Plan":7421.0,"Revenue_SDLY":539.78,"ADR_Plan":0.0,"ADR_SDLY":41.52,"Occupancy_Plan":81.0,"Occupancy_LY":46.4,"BuildingType":"Stabilized"},{"Building":"Kookaki","Owner":"Yellow Tree","Month":"March","Revenue":12051.58,"Revenue_Short":12051.58,"Revenue_Long":0.0,"ADR":74.39,"ADR_Short":74.39,"ADR_Long":0.0,"RoomNights":162.0,"RoomNights_Short":162.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":74.7,"Revenue_Plan":9202.0,"Revenue_SDLY":628.71,"ADR_Plan":0.0,"ADR_SDLY":44.91,"Occupancy_Plan":86.0,"Occupancy_LY":45.2,"BuildingType":"Stabilized"},{"Building":"Kookaki","Owner":"Yellow Tree","Month":"April","Revenue":14642.48,"Revenue_Short":14642.48,"Revenue_Long":0.0,"ADR":111.77,"ADR_Short":111.77,"ADR_Long":0.0,"RoomNights":131.0,"RoomNights_Short":131.0,"RoomNights_Long":0.0,"AvailableNights":210,"Occupancy":62.4,"Revenue_Plan":12564.0,"Revenue_SDLY":835.64,"ADR_Plan":0.0,"ADR_SDLY":59.69,"Occupancy_Plan":78.9,"Occupancy_LY":48.3,"BuildingType":"Stabilized"},{"Building":"Kookaki","Owner":"Yellow Tree","Month":"May","Revenue":23313.94,"Revenue_Short":23313.94,"Revenue_Long":0.0,"ADR":164.18,"ADR_Short":164.18,"ADR_Long":0.0,"RoomNights":142.0,"RoomNights_Short":142.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":65.4,"Revenue_Plan":22003.0,"Revenue_SDLY":5004.18,"ADR_Plan":0.0,"ADR_SDLY":80.71,"Occupancy_Plan":88.7,"Occupancy_LY":87.8,"BuildingType":"Stabilized"},{"Building":"Kookaki","Owner":"Yellow Tree","Month":"June","Revenue":4974.51,"Revenue_Short":4974.51,"Revenue_Long":0.0,"ADR":124.36,"ADR_Short":124.36,"ADR_Long":0.0,"RoomNights":40.0,"RoomNights_Short":40.0,"RoomNights_Long":0.0,"AvailableNights":210,"Occupancy":19.0,"Revenue_Plan":21400.0,"Revenue_SDLY":5407.48,"ADR_Plan":0.0,"ADR_SDLY":91.65,"Occupancy_Plan":90.6,"Occupancy_LY":67.1,"BuildingType":"Stabilized"},{"Building":"Kookaki","Owner":"Yellow Tree","Month":"July","Revenue":8932.23,"Revenue_Short":8932.23,"Revenue_Long":0.0,"ADR":135.34,"ADR_Short":135.34,"ADR_Long":0.0,"RoomNights":66.0,"RoomNights_Short":66.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":30.4,"Revenue_Plan":15064.0,"Revenue_SDLY":4703.91,"ADR_Plan":0.0,"ADR_SDLY":82.52,"Occupancy_Plan":77.4,"Occupancy_LY":58.4,"BuildingType":"Stabilized"},{"Building":"Kookaki","Owner":"Yellow Tree","Month":"August","Revenue":4586.96,"Revenue_Short":4586.96,"Revenue_Long":0.0,"ADR":120.71,"ADR_Short":120.71,"ADR_Long":0.0,"RoomNights":38.0,"RoomNights_Short":38.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":17.5,"Revenue_Plan":13500.0,"Revenue_SDLY":3450.01,"ADR_Plan":0.0,"ADR_SDLY":82.14,"Occupancy_Plan":71.0,"Occupancy_LY":72.0,"BuildingType":"Stabilized"},{"Building":"Kookaki","Owner":"Yellow Tree","Month":"September","Revenue":2836.04,"Revenue_Short":2836.04,"Revenue_Long":0.0,"ADR":128.91,"ADR_Short":128.91,"ADR_Long":0.0,"RoomNights":22.0,"RoomNights_Short":22.0,"RoomNights_Long":0.0,"AvailableNights":210,"Occupancy":10.5,"Revenue_Plan":19000.0,"Revenue_SDLY":261.52,"ADR_Plan":0.0,"ADR_SDLY":87.17,"Occupancy_Plan":85.6,"Occupancy_LY":78.7,"BuildingType":"Stabilized"},{"Building":"Kookaki","Owner":"Yellow Tree","Month":"October","Revenue":2339.87,"Revenue_Short":2339.87,"Revenue_Long":0.0,"ADR":146.24,"ADR_Short":146.24,"ADR_Long":0.0,"RoomNights":16.0,"RoomNights_Short":16.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":7.4,"Revenue_Plan":19504.0,"Revenue_SDLY":2374.85,"ADR_Plan":0.0,"ADR_SDLY":84.82,"Occupancy_Plan":87.1,"Occupancy_LY":87.5,"BuildingType":"Stabilized"},{"Building":"Kookaki","Owner":"Yellow Tree","Month":"November","Revenue":724.32,"Revenue_Short":724.32,"Revenue_Long":0.0,"ADR":241.44,"ADR_Short":241.44,"ADR_Long":0.0,"RoomNights":3.0,"RoomNights_Short":3.0,"RoomNights_Long":0.0,"AvailableNights":210,"Occupancy":1.4,"Revenue_Plan":10907.0,"Revenue_SDLY":1016.16,"ADR_Plan":0.0,"ADR_SDLY":67.74,"Occupancy_Plan":88.3,"Occupancy_LY":46.1,"BuildingType":"Stabilized"},{"Building":"Kookaki","Owner":"Yellow Tree","Month":"December","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":217,"Occupancy":0.0,"Revenue_Plan":11533.0,"Revenue_SDLY":610.22,"ADR_Plan":0.0,"ADR_SDLY":61.02,"Occupancy_Plan":88.2,"Occupancy_LY":53.3,"BuildingType":"Stabilized"},{"Building":"Leon","Owner":"Yellow Tree","Month":"January","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":651,"Occupancy":0.0,"Revenue_Plan":10777.0,"Revenue_SDLY":0.0,"ADR_Plan":38.22,"ADR_SDLY":0.0,"Occupancy_Plan":25.3,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Leon","Owner":"Yellow Tree","Month":"February","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":588,"Occupancy":0.0,"Revenue_Plan":19343.0,"Revenue_SDLY":0.0,"ADR_Plan":38.84,"ADR_SDLY":0.0,"Occupancy_Plan":49.4,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Leon","Owner":"Yellow Tree","Month":"March","Revenue":160.29,"Revenue_Short":160.29,"Revenue_Long":0.0,"ADR":53.43,"ADR_Short":53.43,"ADR_Long":0.0,"RoomNights":3.0,"RoomNights_Short":3.0,"RoomNights_Long":0.0,"AvailableNights":651,"Occupancy":0.5,"Revenue_Plan":34992.0,"Revenue_SDLY":0.0,"ADR_Plan":51.92,"ADR_SDLY":0.0,"Occupancy_Plan":60.4,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Leon","Owner":"Yellow Tree","Month":"April","Revenue":633.46,"Revenue_Short":633.46,"Revenue_Long":0.0,"ADR":70.38,"ADR_Short":70.38,"ADR_Long":0.0,"RoomNights":9.0,"RoomNights_Short":9.0,"RoomNights_Long":0.0,"AvailableNights":630,"Occupancy":1.4,"Revenue_Plan":53161.0,"Revenue_SDLY":0.0,"ADR_Plan":63.36,"ADR_SDLY":0.0,"Occupancy_Plan":77.7,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Leon","Owner":"Yellow Tree","Month":"May","Revenue":9241.79,"Revenue_Short":9241.79,"Revenue_Long":0.0,"ADR":72.77,"ADR_Short":72.77,"ADR_Long":0.0,"RoomNights":127.0,"RoomNights_Short":127.0,"RoomNights_Long":0.0,"AvailableNights":651,"Occupancy":19.5,"Revenue_Plan":60701.0,"Revenue_SDLY":0.0,"ADR_Plan":71.33,"ADR_SDLY":0.0,"Occupancy_Plan":76.3,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Leon","Owner":"Yellow Tree","Month":"June","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":630,"Occupancy":0.0,"Revenue_Plan":69222.0,"Revenue_SDLY":0.0,"ADR_Plan":74.27,"ADR_SDLY":0.0,"Occupancy_Plan":86.3,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Leon","Owner":"Yellow Tree","Month":"July","Revenue":754.44,"Revenue_Short":754.44,"Revenue_Long":0.0,"ADR":94.31,"ADR_Short":94.31,"ADR_Long":0.0,"RoomNights":8.0,"RoomNights_Short":8.0,"RoomNights_Long":0.0,"AvailableNights":651,"Occupancy":1.2,"Revenue_Plan":61784.0,"Revenue_SDLY":0.0,"ADR_Plan":69.34,"ADR_SDLY":0.0,"Occupancy_Plan":79.8,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Leon","Owner":"Yellow Tree","Month":"August","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":651,"Occupancy":0.0,"Revenue_Plan":41632.0,"Revenue_SDLY":0.0,"ADR_Plan":54.64,"ADR_SDLY":0.0,"Occupancy_Plan":68.3,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Leon","Owner":"Yellow Tree","Month":"September","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":630,"Occupancy":0.0,"Revenue_Plan":70041.0,"Revenue_SDLY":0.0,"ADR_Plan":77.65,"ADR_SDLY":0.0,"Occupancy_Plan":83.5,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Leon","Owner":"Yellow Tree","Month":"October","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":651,"Occupancy":0.0,"Revenue_Plan":59999.0,"Revenue_SDLY":0.0,"ADR_Plan":68.1,"ADR_SDLY":0.0,"Occupancy_Plan":78.9,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Leon","Owner":"Yellow Tree","Month":"November","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":630,"Occupancy":0.0,"Revenue_Plan":28885.0,"Revenue_SDLY":0.0,"ADR_Plan":43.9,"ADR_SDLY":0.0,"Occupancy_Plan":60.9,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Leon","Owner":"Yellow Tree","Month":"December","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":651,"Occupancy":0.0,"Revenue_Plan":32918.0,"Revenue_SDLY":0.0,"ADR_Plan":54.05,"ADR_SDLY":0.0,"Occupancy_Plan":54.6,"Occupancy_LY":0.0,"BuildingType":"New"},{"Building":"Link","Owner":"Yellow Tree","Month":"January","Revenue":2978.0,"Revenue_Short":2978.0,"Revenue_Long":0.0,"ADR":26.59,"ADR_Short":26.59,"ADR_Long":0.0,"RoomNights":112.0,"RoomNights_Short":112.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":51.6,"Revenue_Plan":16863.0,"Revenue_SDLY":0.0,"ADR_Plan":21.08,"ADR_SDLY":0.0,"Occupancy_Plan":86.0,"Occupancy_LY":0.0,"BuildingType":"Stabilized"},{"Building":"Link","Owner":"Yellow Tree","Month":"February","Revenue":3290.82,"Revenue_Short":3290.82,"Revenue_Long":0.0,"ADR":24.74,"ADR_Short":24.74,"ADR_Long":0.0,"RoomNights":133.0,"RoomNights_Short":133.0,"RoomNights_Long":0.0,"AvailableNights":196,"Occupancy":67.9,"Revenue_Plan":16146.0,"Revenue_SDLY":0.0,"ADR_Plan":21.33,"ADR_SDLY":0.0,"Occupancy_Plan":90.1,"Occupancy_LY":0.0,"BuildingType":"Stabilized"},{"Building":"Link","Owner":"Yellow Tree","Month":"March","Revenue":1882.55,"Revenue_Short":1882.55,"Revenue_Long":0.0,"ADR":25.1,"ADR_Short":25.1,"ADR_Long":0.0,"RoomNights":75.0,"RoomNights_Short":75.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":34.6,"Revenue_Plan":18442.0,"Revenue_SDLY":0.0,"ADR_Plan":21.75,"ADR_SDLY":0.0,"Occupancy_Plan":91.2,"Occupancy_LY":0.0,"BuildingType":"Stabilized"},{"Building":"Link","Owner":"Yellow Tree","Month":"April","Revenue":800.0,"Revenue_Short":800.0,"Revenue_Long":0.0,"ADR":25.81,"ADR_Short":25.81,"ADR_Long":0.0,"RoomNights":31.0,"RoomNights_Short":31.0,"RoomNights_Long":0.0,"AvailableNights":210,"Occupancy":14.8,"Revenue_Plan":18472.0,"Revenue_SDLY":0.0,"ADR_Plan":22.15,"ADR_SDLY":0.0,"Occupancy_Plan":92.7,"Occupancy_LY":0.0,"BuildingType":"Stabilized"},{"Building":"Link","Owner":"Yellow Tree","Month":"May","Revenue":6013.3,"Revenue_Short":6013.3,"Revenue_Long":0.0,"ADR":24.85,"ADR_Short":24.85,"ADR_Long":0.0,"RoomNights":242.0,"RoomNights_Short":242.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":111.5,"Revenue_Plan":21742.0,"Revenue_SDLY":0.0,"ADR_Plan":27.63,"ADR_SDLY":0.0,"Occupancy_Plan":84.6,"Occupancy_LY":0.0,"BuildingType":"Stabilized"},{"Building":"Link","Owner":"Yellow Tree","Month":"June","Revenue":2998.0,"Revenue_Short":2998.0,"Revenue_Long":0.0,"ADR":24.18,"ADR_Short":24.18,"ADR_Long":0.0,"RoomNights":124.0,"RoomNights_Short":124.0,"RoomNights_Long":0.0,"AvailableNights":210,"Occupancy":59.0,"Revenue_Plan":21529.0,"Revenue_SDLY":0.0,"ADR_Plan":28.11,"ADR_SDLY":0.0,"Occupancy_Plan":85.1,"Occupancy_LY":0.0,"BuildingType":"Stabilized"},{"Building":"Link","Owner":"Yellow Tree","Month":"July","Revenue":2203.81,"Revenue_Short":2203.81,"Revenue_Long":0.0,"ADR":23.44,"ADR_Short":23.44,"ADR_Long":0.0,"RoomNights":94.0,"RoomNights_Short":94.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":43.3,"Revenue_Plan":18812.0,"Revenue_SDLY":0.0,"ADR_Plan":23.46,"ADR_SDLY":0.0,"Occupancy_Plan":86.2,"Occupancy_LY":0.0,"BuildingType":"Stabilized"},{"Building":"Link","Owner":"Yellow Tree","Month":"August","Revenue":1551.6,"Revenue_Short":1551.6,"Revenue_Long":0.0,"ADR":25.44,"ADR_Short":25.44,"ADR_Long":0.0,"RoomNights":61.0,"RoomNights_Short":61.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":28.1,"Revenue_Plan":18361.0,"Revenue_SDLY":0.0,"ADR_Plan":21.99,"ADR_SDLY":0.0,"Occupancy_Plan":89.8,"Occupancy_LY":0.0,"BuildingType":"Stabilized"},{"Building":"Link","Owner":"Yellow Tree","Month":"September","Revenue":390.0,"Revenue_Short":390.0,"Revenue_Long":0.0,"ADR":27.86,"ADR_Short":27.86,"ADR_Long":0.0,"RoomNights":14.0,"RoomNights_Short":14.0,"RoomNights_Long":0.0,"AvailableNights":210,"Occupancy":6.7,"Revenue_Plan":21019.0,"Revenue_SDLY":0.0,"ADR_Plan":25.05,"ADR_SDLY":0.0,"Occupancy_Plan":93.2,"Occupancy_LY":0.0,"BuildingType":"Stabilized"},{"Building":"Link","Owner":"Yellow Tree","Month":"October","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":217,"Occupancy":0.0,"Revenue_Plan":17890.0,"Revenue_SDLY":0.0,"ADR_Plan":19.92,"ADR_SDLY":0.0,"Occupancy_Plan":0.0,"Occupancy_LY":100.0,"BuildingType":"Stabilized"},{"Building":"Link","Owner":"Yellow Tree","Month":"November","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":210,"Occupancy":0.0,"Revenue_Plan":17449.0,"Revenue_SDLY":0.0,"ADR_Plan":20.06,"ADR_SDLY":0.0,"Occupancy_Plan":96.7,"Occupancy_LY":98.9,"BuildingType":"Stabilized"},{"Building":"Link","Owner":"Yellow Tree","Month":"December","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":217,"Occupancy":0.0,"Revenue_Plan":18650.0,"Revenue_SDLY":0.0,"ADR_Plan":20.05,"ADR_SDLY":0.0,"Occupancy_Plan":100.0,"Occupancy_LY":100.0,"BuildingType":"Stabilized"},{"Building":"MIXT","Owner":"Yellow Tree","Month":"January","Revenue":33890.24,"Revenue_Short":33890.24,"Revenue_Long":0.0,"ADR":41.89,"ADR_Short":41.89,"ADR_Long":0.0,"RoomNights":809.0,"RoomNights_Short":809.0,"RoomNights_Long":0.0,"AvailableNights":961,"Occupancy":84.2,"Revenue_Plan":21582.0,"Revenue_SDLY":6702.33,"ADR_Plan":36.03,"ADR_SDLY":54.49,"Occupancy_Plan":64.4,"Occupancy_LY":15.3,"BuildingType":"Stabilized"},{"Building":"MIXT","Owner":"Yellow Tree","Month":"February","Revenue":34687.62,"Revenue_Short":34687.62,"Revenue_Long":0.0,"ADR":47.52,"ADR_Short":47.52,"ADR_Long":0.0,"RoomNights":730.0,"RoomNights_Short":730.0,"RoomNights_Long":0.0,"AvailableNights":868,"Occupancy":84.1,"Revenue_Plan":21931.0,"Revenue_SDLY":9887.29,"ADR_Plan":39.37,"ADR_SDLY":45.56,"Occupancy_Plan":66.3,"Occupancy_LY":32.6,"BuildingType":"Stabilized"},{"Building":"MIXT","Owner":"Yellow Tree","Month":"March","Revenue":33025.81,"Revenue_Short":33025.81,"Revenue_Long":0.0,"ADR":50.81,"ADR_Short":50.81,"ADR_Long":0.0,"RoomNights":650.0,"RoomNights_Short":650.0,"RoomNights_Long":0.0,"AvailableNights":961,"Occupancy":67.6,"Revenue_Plan":25641.0,"Revenue_SDLY":17537.53,"ADR_Plan":42.45,"ADR_SDLY":50.25,"Occupancy_Plan":64.9,"Occupancy_LY":42.3,"BuildingType":"Stabilized"},{"Building":"MIXT","Owner":"Yellow Tree","Month":"April","Revenue":37359.98,"Revenue_Short":37359.98,"Revenue_Long":0.0,"ADR":72.54,"ADR_Short":72.54,"ADR_Long":0.0,"RoomNights":515.0,"RoomNights_Short":515.0,"RoomNights_Long":0.0,"AvailableNights":930,"Occupancy":55.4,"Revenue_Plan":37655.0,"Revenue_SDLY":32244.09,"ADR_Plan":55.54,"ADR_SDLY":62.13,"Occupancy_Plan":75.3,"Occupancy_LY":64.6,"BuildingType":"Stabilized"},{"Building":"MIXT","Owner":"Yellow Tree","Month":"May","Revenue":74337.8,"Revenue_Short":74337.8,"Revenue_Long":0.0,"ADR":105.44,"ADR_Short":105.44,"ADR_Long":0.0,"RoomNights":705.0,"RoomNights_Short":705.0,"RoomNights_Long":0.0,"AvailableNights":961,"Occupancy":73.4,"Revenue_Plan":68076.0,"Revenue_SDLY":48159.2,"ADR_Plan":83.94,"ADR_SDLY":72.64,"Occupancy_Plan":87.2,"Occupancy_LY":83.7,"BuildingType":"Stabilized"},{"Building":"MIXT","Owner":"Yellow Tree","Month":"June","Revenue":8267.9,"Revenue_Short":8267.9,"Revenue_Long":0.0,"ADR":70.67,"ADR_Short":70.67,"ADR_Long":0.0,"RoomNights":117.0,"RoomNights_Short":117.0,"RoomNights_Long":0.0,"AvailableNights":930,"Occupancy":12.6,"Revenue_Plan":63539.0,"Revenue_SDLY":23489.63,"ADR_Plan":82.95,"ADR_SDLY":80.44,"Occupancy_Plan":85.1,"Occupancy_LY":71.1,"BuildingType":"Stabilized"},{"Building":"MIXT","Owner":"Yellow Tree","Month":"July","Revenue":15193.12,"Revenue_Short":15193.12,"Revenue_Long":0.0,"ADR":84.41,"ADR_Short":84.41,"ADR_Long":0.0,"RoomNights":180.0,"RoomNights_Short":180.0,"RoomNights_Long":0.0,"AvailableNights":961,"Occupancy":18.7,"Revenue_Plan":41092.0,"Revenue_SDLY":10036.54,"ADR_Plan":63.12,"ADR_SDLY":72.21,"Occupancy_Plan":70.0,"Occupancy_LY":35.9,"BuildingType":"Stabilized"},{"Building":"MIXT","Owner":"Yellow Tree","Month":"August","Revenue":12171.31,"Revenue_Short":12171.31,"Revenue_Long":0.0,"ADR":80.6,"ADR_Short":80.6,"ADR_Long":0.0,"RoomNights":151.0,"RoomNights_Short":151.0,"RoomNights_Long":0.0,"AvailableNights":961,"Occupancy":15.7,"Revenue_Plan":37889.0,"Revenue_SDLY":9448.33,"ADR_Plan":60.91,"ADR_SDLY":69.99,"Occupancy_Plan":66.9,"Occupancy_LY":46.2,"BuildingType":"Stabilized"},{"Building":"MIXT","Owner":"Yellow Tree","Month":"September","Revenue":3060.76,"Revenue_Short":3060.76,"Revenue_Long":0.0,"ADR":52.77,"ADR_Short":52.77,"ADR_Long":0.0,"RoomNights":58.0,"RoomNights_Short":58.0,"RoomNights_Long":0.0,"AvailableNights":930,"Occupancy":6.2,"Revenue_Plan":56083.0,"Revenue_SDLY":8659.36,"ADR_Plan":70.72,"ADR_SDLY":74.01,"Occupancy_Plan":88.1,"Occupancy_LY":87.6,"BuildingType":"Stabilized"},{"Building":"MIXT","Owner":"Yellow Tree","Month":"October","Revenue":3679.12,"Revenue_Short":3679.12,"Revenue_Long":0.0,"ADR":58.4,"ADR_Short":58.4,"ADR_Long":0.0,"RoomNights":63.0,"RoomNights_Short":63.0,"RoomNights_Long":0.0,"AvailableNights":961,"Occupancy":6.6,"Revenue_Plan":50034.0,"Revenue_SDLY":4356.98,"ADR_Plan":66.62,"ADR_SDLY":75.12,"Occupancy_Plan":80.8,"Occupancy_LY":73.6,"BuildingType":"Stabilized"},{"Building":"MIXT","Owner":"Yellow Tree","Month":"November","Revenue":1188.79,"Revenue_Short":1188.79,"Revenue_Long":0.0,"ADR":33.97,"ADR_Short":33.97,"ADR_Long":0.0,"RoomNights":35.0,"RoomNights_Short":35.0,"RoomNights_Long":0.0,"AvailableNights":930,"Occupancy":3.8,"Revenue_Plan":27516.0,"Revenue_SDLY":0.0,"ADR_Plan":50.12,"ADR_SDLY":0.0,"Occupancy_Plan":61.0,"Occupancy_LY":47.2,"BuildingType":"Stabilized"},{"Building":"MIXT","Owner":"Yellow Tree","Month":"December","Revenue":720.0,"Revenue_Short":720.0,"Revenue_Long":0.0,"ADR":23.23,"ADR_Short":23.23,"ADR_Long":0.0,"RoomNights":31.0,"RoomNights_Short":31.0,"RoomNights_Long":0.0,"AvailableNights":961,"Occupancy":3.2,"Revenue_Plan":31081.0,"Revenue_SDLY":132.08,"ADR_Plan":50.95,"ADR_SDLY":66.04,"Occupancy_Plan":65.6,"Occupancy_LY":45.1,"BuildingType":"Stabilized"},{"Building":"MoRe","Owner":"Yellow Tree","Month":"January","Revenue":20381.7,"Revenue_Short":20381.7,"Revenue_Long":0.0,"ADR":72.79,"ADR_Short":72.79,"ADR_Long":0.0,"RoomNights":280.0,"RoomNights_Short":280.0,"RoomNights_Long":0.0,"AvailableNights":403,"Occupancy":69.5,"Revenue_Plan":20298.0,"Revenue_SDLY":1658.96,"ADR_Plan":74.08,"ADR_SDLY":59.25,"Occupancy_Plan":68.0,"Occupancy_LY":20.4,"BuildingType":"Stabilized"},{"Building":"MoRe","Owner":"Yellow Tree","Month":"February","Revenue":21014.58,"Revenue_Short":21014.58,"Revenue_Long":0.0,"ADR":72.46,"ADR_Short":72.46,"ADR_Long":0.0,"RoomNights":290.0,"RoomNights_Short":290.0,"RoomNights_Long":0.0,"AvailableNights":364,"Occupancy":79.7,"Revenue_Plan":18595.0,"Revenue_SDLY":11042.57,"ADR_Plan":74.98,"ADR_SDLY":71.24,"Occupancy_Plan":68.1,"Occupancy_LY":49.1,"BuildingType":"Stabilized"},{"Building":"MoRe","Owner":"Yellow Tree","Month":"March","Revenue":25991.06,"Revenue_Short":25991.06,"Revenue_Long":0.0,"ADR":89.93,"ADR_Short":89.93,"ADR_Long":0.0,"RoomNights":289.0,"RoomNights_Short":289.0,"RoomNights_Long":0.0,"AvailableNights":403,"Occupancy":71.7,"Revenue_Plan":23321.0,"Revenue_SDLY":21952.19,"ADR_Plan":79.05,"ADR_SDLY":86.43,"Occupancy_Plan":73.2,"Occupancy_LY":63.2,"BuildingType":"Stabilized"},{"Building":"MoRe","Owner":"Yellow Tree","Month":"April","Revenue":32839.99,"Revenue_Short":32839.99,"Revenue_Long":0.0,"ADR":116.87,"ADR_Short":116.87,"ADR_Long":0.0,"RoomNights":281.0,"RoomNights_Short":281.0,"RoomNights_Long":0.0,"AvailableNights":390,"Occupancy":72.1,"Revenue_Plan":28439.0,"Revenue_SDLY":23622.59,"ADR_Plan":90.0,"ADR_SDLY":80.9,"Occupancy_Plan":81.0,"Occupancy_LY":77.9,"BuildingType":"Stabilized"},{"Building":"MoRe","Owner":"Yellow Tree","Month":"May","Revenue":47773.14,"Revenue_Short":47773.14,"Revenue_Long":0.0,"ADR":152.63,"ADR_Short":152.63,"ADR_Long":0.0,"RoomNights":313.0,"RoomNights_Short":313.0,"RoomNights_Long":0.0,"AvailableNights":403,"Occupancy":77.7,"Revenue_Plan":40814.0,"Revenue_SDLY":31546.69,"ADR_Plan":124.05,"ADR_SDLY":104.11,"Occupancy_Plan":81.6,"Occupancy_LY":82.8,"BuildingType":"Stabilized"},{"Building":"MoRe","Owner":"Yellow Tree","Month":"June","Revenue":19778.06,"Revenue_Short":19778.06,"Revenue_Long":0.0,"ADR":176.59,"ADR_Short":176.59,"ADR_Long":0.0,"RoomNights":112.0,"RoomNights_Short":112.0,"RoomNights_Long":0.0,"AvailableNights":390,"Occupancy":28.7,"Revenue_Plan":39310.0,"Revenue_SDLY":16235.64,"ADR_Plan":122.46,"ADR_SDLY":100.84,"Occupancy_Plan":82.3,"Occupancy_LY":83.6,"BuildingType":"Stabilized"},{"Building":"MoRe","Owner":"Yellow Tree","Month":"July","Revenue":12575.16,"Revenue_Short":12575.16,"Revenue_Long":0.0,"ADR":118.63,"ADR_Short":118.63,"ADR_Long":0.0,"RoomNights":106.0,"RoomNights_Short":106.0,"RoomNights_Long":0.0,"AvailableNights":403,"Occupancy":26.3,"Revenue_Plan":31017.0,"Revenue_SDLY":11495.62,"ADR_Plan":99.73,"ADR_SDLY":94.23,"Occupancy_Plan":77.2,"Occupancy_LY":71.0,"BuildingType":"Stabilized"},{"Building":"MoRe","Owner":"Yellow Tree","Month":"August","Revenue":9682.85,"Revenue_Short":9682.85,"Revenue_Long":0.0,"ADR":107.59,"ADR_Short":107.59,"ADR_Long":0.0,"RoomNights":90.0,"RoomNights_Short":90.0,"RoomNights_Long":0.0,"AvailableNights":403,"Occupancy":22.3,"Revenue_Plan":34408.0,"Revenue_SDLY":5130.1,"ADR_Plan":99.45,"ADR_SDLY":90.0,"Occupancy_Plan":85.9,"Occupancy_LY":81.2,"BuildingType":"Stabilized"},{"Building":"MoRe","Owner":"Yellow Tree","Month":"September","Revenue":8233.76,"Revenue_Short":8233.76,"Revenue_Long":0.0,"ADR":141.96,"ADR_Short":141.96,"ADR_Long":0.0,"RoomNights":58.0,"RoomNights_Short":58.0,"RoomNights_Long":0.0,"AvailableNights":390,"Occupancy":14.9,"Revenue_Plan":39409.0,"Revenue_SDLY":2680.4,"ADR_Plan":112.6,"ADR_SDLY":103.09,"Occupancy_Plan":89.7,"Occupancy_LY":89.8,"BuildingType":"Stabilized"},{"Building":"MoRe","Owner":"Yellow Tree","Month":"October","Revenue":1055.72,"Revenue_Short":1055.72,"Revenue_Long":0.0,"ADR":117.3,"ADR_Short":117.3,"ADR_Long":0.0,"RoomNights":9.0,"RoomNights_Short":9.0,"RoomNights_Long":0.0,"AvailableNights":403,"Occupancy":2.2,"Revenue_Plan":38562.0,"Revenue_SDLY":1394.8,"ADR_Plan":113.42,"ADR_SDLY":139.48,"Occupancy_Plan":84.4,"Occupancy_LY":88.0,"BuildingType":"Stabilized"},{"Building":"MoRe","Owner":"Yellow Tree","Month":"November","Revenue":692.23,"Revenue_Short":692.23,"Revenue_Long":0.0,"ADR":115.37,"ADR_Short":115.37,"ADR_Long":0.0,"RoomNights":6.0,"RoomNights_Short":6.0,"RoomNights_Long":0.0,"AvailableNights":390,"Occupancy":1.5,"Revenue_Plan":25810.0,"Revenue_SDLY":0.0,"ADR_Plan":79.91,"ADR_SDLY":0.0,"Occupancy_Plan":82.8,"Occupancy_LY":72.6,"BuildingType":"Stabilized"},{"Building":"MoRe","Owner":"Yellow Tree","Month":"December","Revenue":549.2,"Revenue_Short":549.2,"Revenue_Long":0.0,"ADR":137.3,"ADR_Short":137.3,"ADR_Long":0.0,"RoomNights":4.0,"RoomNights_Short":4.0,"RoomNights_Long":0.0,"AvailableNights":403,"Occupancy":1.0,"Revenue_Plan":28523.0,"Revenue_SDLY":427.07,"ADR_Plan":81.49,"ADR_SDLY":106.77,"Occupancy_Plan":86.8,"Occupancy_LY":67.1,"BuildingType":"Stabilized"},{"Building":"OneZeroTwo","Owner":"ZOIA","Month":"January","Revenue":9749.09,"Revenue_Short":9749.09,"Revenue_Long":0.0,"ADR":51.04,"ADR_Short":51.04,"ADR_Long":0.0,"RoomNights":191.0,"RoomNights_Short":191.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":88.0,"Revenue_Plan":6299.0,"Revenue_SDLY":4399.24,"ADR_Plan":44.36,"ADR_SDLY":74.56,"Occupancy_Plan":65.4,"Occupancy_LY":31.7,"BuildingType":"Stabilized"},{"Building":"OneZeroTwo","Owner":"ZOIA","Month":"February","Revenue":8719.49,"Revenue_Short":8719.49,"Revenue_Long":0.0,"ADR":54.5,"ADR_Short":54.5,"ADR_Long":0.0,"RoomNights":160.0,"RoomNights_Short":160.0,"RoomNights_Long":0.0,"AvailableNights":196,"Occupancy":81.6,"Revenue_Plan":6883.0,"Revenue_SDLY":6266.9,"ADR_Plan":45.58,"ADR_SDLY":62.67,"Occupancy_Plan":77.0,"Occupancy_LY":60.6,"BuildingType":"Stabilized"},{"Building":"OneZeroTwo","Owner":"ZOIA","Month":"March","Revenue":7406.63,"Revenue_Short":7406.63,"Revenue_Long":0.0,"ADR":43.06,"ADR_Short":43.06,"ADR_Long":0.0,"RoomNights":172.0,"RoomNights_Short":172.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":79.3,"Revenue_Plan":8247.0,"Revenue_SDLY":7530.49,"ADR_Plan":51.54,"ADR_SDLY":80.97,"Occupancy_Plan":73.7,"Occupancy_LY":50.5,"BuildingType":"Stabilized"},{"Building":"OneZeroTwo","Owner":"ZOIA","Month":"April","Revenue":10399.33,"Revenue_Short":10399.33,"Revenue_Long":0.0,"ADR":83.19,"ADR_Short":83.19,"ADR_Long":0.0,"RoomNights":125.0,"RoomNights_Short":125.0,"RoomNights_Long":0.0,"AvailableNights":210,"Occupancy":59.5,"Revenue_Plan":12389.0,"Revenue_SDLY":12746.89,"ADR_Plan":73.74,"ADR_SDLY":91.7,"Occupancy_Plan":80.0,"Occupancy_LY":78.5,"BuildingType":"Stabilized"},{"Building":"OneZeroTwo","Owner":"ZOIA","Month":"May","Revenue":12771.29,"Revenue_Short":12771.29,"Revenue_Long":0.0,"ADR":122.8,"ADR_Short":122.8,"ADR_Long":0.0,"RoomNights":104.0,"RoomNights_Short":104.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":47.9,"Revenue_Plan":19316.0,"Revenue_SDLY":10991.06,"ADR_Plan":109.75,"ADR_SDLY":104.68,"Occupancy_Plan":81.1,"Occupancy_LY":72.3,"BuildingType":"Stabilized"},{"Building":"OneZeroTwo","Owner":"ZOIA","Month":"June","Revenue":1953.58,"Revenue_Short":1953.58,"Revenue_Long":0.0,"ADR":54.27,"ADR_Short":54.27,"ADR_Long":0.0,"RoomNights":36.0,"RoomNights_Short":36.0,"RoomNights_Long":0.0,"AvailableNights":210,"Occupancy":17.1,"Revenue_Plan":17188.0,"Revenue_SDLY":7105.18,"ADR_Plan":105.45,"ADR_SDLY":161.48,"Occupancy_Plan":77.6,"Occupancy_LY":82.2,"BuildingType":"Stabilized"},{"Building":"OneZeroTwo","Owner":"ZOIA","Month":"July","Revenue":7333.43,"Revenue_Short":7333.43,"Revenue_Long":0.0,"ADR":77.19,"ADR_Short":77.19,"ADR_Long":0.0,"RoomNights":95.0,"RoomNights_Short":95.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":43.8,"Revenue_Plan":12581.0,"Revenue_SDLY":6933.47,"ADR_Plan":80.13,"ADR_SDLY":157.58,"Occupancy_Plan":72.4,"Occupancy_LY":60.2,"BuildingType":"Stabilized"},{"Building":"OneZeroTwo","Owner":"ZOIA","Month":"August","Revenue":8135.66,"Revenue_Short":8135.66,"Revenue_Long":0.0,"ADR":111.45,"ADR_Short":111.45,"ADR_Long":0.0,"RoomNights":73.0,"RoomNights_Short":73.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":33.6,"Revenue_Plan":11659.0,"Revenue_SDLY":4643.16,"ADR_Plan":76.7,"ADR_SDLY":145.1,"Occupancy_Plan":70.0,"Occupancy_LY":44.7,"BuildingType":"Stabilized"},{"Building":"OneZeroTwo","Owner":"ZOIA","Month":"September","Revenue":3795.99,"Revenue_Short":3795.99,"Revenue_Long":0.0,"ADR":94.9,"ADR_Short":94.9,"ADR_Long":0.0,"RoomNights":40.0,"RoomNights_Short":40.0,"RoomNights_Long":0.0,"AvailableNights":210,"Occupancy":19.0,"Revenue_Plan":15026.0,"Revenue_SDLY":2059.61,"ADR_Plan":84.89,"ADR_SDLY":128.73,"Occupancy_Plan":84.3,"Occupancy_LY":83.1,"BuildingType":"Stabilized"},{"Building":"OneZeroTwo","Owner":"ZOIA","Month":"October","Revenue":1000.0,"Revenue_Short":1000.0,"Revenue_Long":0.0,"ADR":33.33,"ADR_Short":33.33,"ADR_Long":0.0,"RoomNights":30.0,"RoomNights_Short":30.0,"RoomNights_Long":0.0,"AvailableNights":217,"Occupancy":13.8,"Revenue_Plan":12482.0,"Revenue_SDLY":2562.41,"ADR_Plan":70.52,"ADR_SDLY":102.5,"Occupancy_Plan":81.6,"Occupancy_LY":66.1,"BuildingType":"Stabilized"},{"Building":"OneZeroTwo","Owner":"ZOIA","Month":"November","Revenue":1000.0,"Revenue_Short":1000.0,"Revenue_Long":0.0,"ADR":32.26,"ADR_Short":32.26,"ADR_Long":0.0,"RoomNights":31.0,"RoomNights_Short":31.0,"RoomNights_Long":0.0,"AvailableNights":210,"Occupancy":14.8,"Revenue_Plan":7338.0,"Revenue_SDLY":647.21,"ADR_Plan":51.68,"ADR_SDLY":161.8,"Occupancy_Plan":67.6,"Occupancy_LY":28.5,"BuildingType":"Stabilized"},{"Building":"OneZeroTwo","Owner":"ZOIA","Month":"December","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":217,"Occupancy":0.0,"Revenue_Plan":8412.0,"Revenue_SDLY":598.78,"ADR_Plan":50.67,"ADR_SDLY":149.69,"Occupancy_Plan":76.5,"Occupancy_LY":30.6,"BuildingType":"Stabilized"},{"Building":"SNUG","Owner":"Yellow Tree","Month":"January","Revenue":7091.85,"Revenue_Short":7091.85,"Revenue_Long":0.0,"ADR":52.92,"ADR_Short":52.92,"ADR_Long":0.0,"RoomNights":134.0,"RoomNights_Short":134.0,"RoomNights_Long":0.0,"AvailableNights":248,"Occupancy":54.0,"Revenue_Plan":8414.0,"Revenue_SDLY":1137.67,"ADR_Plan":45.48,"ADR_SDLY":45.51,"Occupancy_Plan":74.6,"Occupancy_LY":30.9,"BuildingType":"Stabilized"},{"Building":"SNUG","Owner":"Yellow Tree","Month":"February","Revenue":10143.11,"Revenue_Short":10143.11,"Revenue_Long":0.0,"ADR":46.53,"ADR_Short":46.53,"ADR_Long":0.0,"RoomNights":218.0,"RoomNights_Short":218.0,"RoomNights_Long":0.0,"AvailableNights":224,"Occupancy":97.3,"Revenue_Plan":7333.0,"Revenue_SDLY":3811.03,"ADR_Plan":44.71,"ADR_SDLY":47.05,"Occupancy_Plan":73.2,"Occupancy_LY":64.8,"BuildingType":"Stabilized"},{"Building":"SNUG","Owner":"Yellow Tree","Month":"March","Revenue":8127.03,"Revenue_Short":8127.03,"Revenue_Long":0.0,"ADR":69.46,"ADR_Short":69.46,"ADR_Long":0.0,"RoomNights":117.0,"RoomNights_Short":117.0,"RoomNights_Long":0.0,"AvailableNights":248,"Occupancy":47.2,"Revenue_Plan":9209.0,"Revenue_SDLY":5147.71,"ADR_Plan":47.23,"ADR_SDLY":49.5,"Occupancy_Plan":78.6,"Occupancy_LY":49.3,"BuildingType":"Stabilized"},{"Building":"SNUG","Owner":"Yellow Tree","Month":"April","Revenue":16096.37,"Revenue_Short":16096.37,"Revenue_Long":0.0,"ADR":89.92,"ADR_Short":89.92,"ADR_Long":0.0,"RoomNights":179.0,"RoomNights_Short":179.0,"RoomNights_Long":0.0,"AvailableNights":240,"Occupancy":74.6,"Revenue_Plan":11736.0,"Revenue_SDLY":5993.92,"ADR_Plan":65.56,"ADR_SDLY":58.76,"Occupancy_Plan":74.6,"Occupancy_LY":54.5,"BuildingType":"Stabilized"},{"Building":"SNUG","Owner":"Yellow Tree","Month":"May","Revenue":14971.34,"Revenue_Short":14971.34,"Revenue_Long":0.0,"ADR":119.77,"ADR_Short":119.77,"ADR_Long":0.0,"RoomNights":125.0,"RoomNights_Short":125.0,"RoomNights_Long":0.0,"AvailableNights":248,"Occupancy":50.4,"Revenue_Plan":20089.0,"Revenue_SDLY":8610.05,"ADR_Plan":108.59,"ADR_SDLY":82.0,"Occupancy_Plan":74.6,"Occupancy_LY":63.3,"BuildingType":"Stabilized"},{"Building":"SNUG","Owner":"Yellow Tree","Month":"June","Revenue":2191.61,"Revenue_Short":2191.61,"Revenue_Long":0.0,"ADR":99.62,"ADR_Short":99.62,"ADR_Long":0.0,"RoomNights":22.0,"RoomNights_Short":22.0,"RoomNights_Long":0.0,"AvailableNights":240,"Occupancy":9.2,"Revenue_Plan":19791.0,"Revenue_SDLY":4661.65,"ADR_Plan":106.98,"ADR_SDLY":77.69,"Occupancy_Plan":77.1,"Occupancy_LY":62.2,"BuildingType":"Stabilized"},{"Building":"SNUG","Owner":"Yellow Tree","Month":"July","Revenue":7859.25,"Revenue_Short":7859.25,"Revenue_Long":0.0,"ADR":112.28,"ADR_Short":112.28,"ADR_Long":0.0,"RoomNights":70.0,"RoomNights_Short":70.0,"RoomNights_Long":0.0,"AvailableNights":248,"Occupancy":28.2,"Revenue_Plan":10029.0,"Revenue_SDLY":1677.45,"ADR_Plan":51.43,"ADR_SDLY":88.29,"Occupancy_Plan":78.6,"Occupancy_LY":35.0,"BuildingType":"Stabilized"},{"Building":"SNUG","Owner":"Yellow Tree","Month":"August","Revenue":761.08,"Revenue_Short":761.08,"Revenue_Long":0.0,"ADR":95.13,"ADR_Short":95.13,"ADR_Long":0.0,"RoomNights":8.0,"RoomNights_Short":8.0,"RoomNights_Long":0.0,"AvailableNights":248,"Occupancy":3.2,"Revenue_Plan":9806.0,"Revenue_SDLY":1006.47,"ADR_Plan":50.81,"ADR_SDLY":91.5,"Occupancy_Plan":77.8,"Occupancy_LY":29.7,"BuildingType":"Stabilized"},{"Building":"SNUG","Owner":"Yellow Tree","Month":"September","Revenue":2050.78,"Revenue_Short":2050.78,"Revenue_Long":0.0,"ADR":341.8,"ADR_Short":341.8,"ADR_Long":0.0,"RoomNights":6.0,"RoomNights_Short":6.0,"RoomNights_Long":0.0,"AvailableNights":240,"Occupancy":2.5,"Revenue_Plan":12530.0,"Revenue_SDLY":683.31,"ADR_Plan":59.1,"ADR_SDLY":62.12,"Occupancy_Plan":88.3,"Occupancy_LY":87.8,"BuildingType":"Stabilized"},{"Building":"SNUG","Owner":"Yellow Tree","Month":"October","Revenue":816.94,"Revenue_Short":816.94,"Revenue_Long":0.0,"ADR":163.39,"ADR_Short":163.39,"ADR_Long":0.0,"RoomNights":5.0,"RoomNights_Short":5.0,"RoomNights_Long":0.0,"AvailableNights":248,"Occupancy":2.0,"Revenue_Plan":11900.0,"Revenue_SDLY":464.05,"ADR_Plan":56.94,"ADR_SDLY":92.81,"Occupancy_Plan":84.3,"Occupancy_LY":83.8,"BuildingType":"Stabilized"},{"Building":"SNUG","Owner":"Yellow Tree","Month":"November","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":240,"Occupancy":0.0,"Revenue_Plan":9985.0,"Revenue_SDLY":0.0,"ADR_Plan":51.74,"ADR_SDLY":0.0,"Occupancy_Plan":80.4,"Occupancy_LY":56.2,"BuildingType":"Stabilized"},{"Building":"SNUG","Owner":"Yellow Tree","Month":"December","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":248,"Occupancy":0.0,"Revenue_Plan":11305.0,"Revenue_SDLY":0.0,"ADR_Plan":55.15,"ADR_SDLY":0.0,"Occupancy_Plan":82.7,"Occupancy_LY":41.2,"BuildingType":"Stabilized"},{"Building":"SOL","Owner":"Yellow Tree","Month":"January","Revenue":8574.52,"Revenue_Short":8574.52,"Revenue_Long":0.0,"ADR":44.43,"ADR_Short":44.43,"ADR_Long":0.0,"RoomNights":193.0,"RoomNights_Short":193.0,"RoomNights_Long":0.0,"AvailableNights":589,"Occupancy":32.8,"Revenue_Plan":10420.0,"Revenue_SDLY":0.0,"ADR_Plan":36.95,"ADR_SDLY":0.0,"Occupancy_Plan":47.9,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"SOL","Owner":"Yellow Tree","Month":"February","Revenue":9779.3,"Revenue_Short":9779.3,"Revenue_Long":0.0,"ADR":39.59,"ADR_Short":39.59,"ADR_Long":0.0,"RoomNights":247.0,"RoomNights_Short":247.0,"RoomNights_Long":0.0,"AvailableNights":532,"Occupancy":46.4,"Revenue_Plan":12153.0,"Revenue_SDLY":0.0,"ADR_Plan":40.38,"ADR_SDLY":0.0,"Occupancy_Plan":56.6,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"SOL","Owner":"Yellow Tree","Month":"March","Revenue":17094.58,"Revenue_Short":17094.58,"Revenue_Long":0.0,"ADR":51.65,"ADR_Short":51.65,"ADR_Long":0.0,"RoomNights":331.0,"RoomNights_Short":331.0,"RoomNights_Long":0.0,"AvailableNights":589,"Occupancy":56.2,"Revenue_Plan":16246.0,"Revenue_SDLY":0.0,"ADR_Plan":48.07,"ADR_SDLY":0.0,"Occupancy_Plan":57.4,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"SOL","Owner":"Yellow Tree","Month":"April","Revenue":26227.35,"Revenue_Short":26227.35,"Revenue_Long":0.0,"ADR":69.94,"ADR_Short":69.94,"ADR_Long":0.0,"RoomNights":375.0,"RoomNights_Short":375.0,"RoomNights_Long":0.0,"AvailableNights":570,"Occupancy":65.8,"Revenue_Plan":18954.0,"Revenue_SDLY":0.0,"ADR_Plan":53.09,"ADR_SDLY":0.0,"Occupancy_Plan":62.6,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"SOL","Owner":"Yellow Tree","Month":"May","Revenue":24469.38,"Revenue_Short":24469.38,"Revenue_Long":0.0,"ADR":80.23,"ADR_Short":80.23,"ADR_Long":0.0,"RoomNights":305.0,"RoomNights_Short":305.0,"RoomNights_Long":0.0,"AvailableNights":589,"Occupancy":51.8,"Revenue_Plan":30875.0,"Revenue_SDLY":0.0,"ADR_Plan":83.9,"ADR_SDLY":0.0,"Occupancy_Plan":62.5,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"SOL","Owner":"Yellow Tree","Month":"June","Revenue":3765.02,"Revenue_Short":3765.02,"Revenue_Long":0.0,"ADR":99.08,"ADR_Short":99.08,"ADR_Long":0.0,"RoomNights":38.0,"RoomNights_Short":38.0,"RoomNights_Long":0.0,"AvailableNights":570,"Occupancy":6.7,"Revenue_Plan":33040.0,"Revenue_SDLY":0.0,"ADR_Plan":87.64,"ADR_SDLY":0.0,"Occupancy_Plan":66.1,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"SOL","Owner":"Yellow Tree","Month":"July","Revenue":7594.86,"Revenue_Short":7594.86,"Revenue_Long":0.0,"ADR":43.4,"ADR_Short":43.4,"ADR_Long":0.0,"RoomNights":175.0,"RoomNights_Short":175.0,"RoomNights_Long":0.0,"AvailableNights":589,"Occupancy":29.7,"Revenue_Plan":23610.0,"Revenue_SDLY":0.0,"ADR_Plan":61.17,"ADR_SDLY":0.0,"Occupancy_Plan":65.5,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"SOL","Owner":"Yellow Tree","Month":"August","Revenue":1544.46,"Revenue_Short":1544.46,"Revenue_Long":0.0,"ADR":37.67,"ADR_Short":37.67,"ADR_Long":0.0,"RoomNights":41.0,"RoomNights_Short":41.0,"RoomNights_Long":0.0,"AvailableNights":589,"Occupancy":7.0,"Revenue_Plan":14841.0,"Revenue_SDLY":0.0,"ADR_Plan":45.52,"ADR_SDLY":0.0,"Occupancy_Plan":55.3,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"SOL","Owner":"Yellow Tree","Month":"September","Revenue":1397.0,"Revenue_Short":1397.0,"Revenue_Long":0.0,"ADR":39.91,"ADR_Short":39.91,"ADR_Long":0.0,"RoomNights":35.0,"RoomNights_Short":35.0,"RoomNights_Long":0.0,"AvailableNights":570,"Occupancy":6.1,"Revenue_Plan":31466.0,"Revenue_SDLY":0.0,"ADR_Plan":72.5,"ADR_SDLY":0.0,"Occupancy_Plan":76.1,"Occupancy_LY":0.0,"BuildingType":"Ramp-up"},{"Building":"SOL","Owner":"Yellow Tree","Month":"October","Revenue":2732.3,"Revenue_Short":2732.3,"Revenue_Long":0.0,"ADR":60.72,"ADR_Short":60.72,"ADR_Long":0.0,"RoomNights":45.0,"RoomNights_Short":45.0,"RoomNights_Long":0.0,"AvailableNights":589,"Occupancy":7.6,"Revenue_Plan":27026.0,"Revenue_SDLY":0.0,"ADR_Plan":65.92,"ADR_SDLY":0.0,"Occupancy_Plan":69.6,"Occupancy_LY":4.9,"BuildingType":"Ramp-up"},{"Building":"SOL","Owner":"Yellow Tree","Month":"November","Revenue":740.0,"Revenue_Short":740.0,"Revenue_Long":0.0,"ADR":23.87,"ADR_Short":23.87,"ADR_Long":0.0,"RoomNights":31.0,"RoomNights_Short":31.0,"RoomNights_Long":0.0,"AvailableNights":570,"Occupancy":5.4,"Revenue_Plan":17132.0,"Revenue_SDLY":0.0,"ADR_Plan":50.09,"ADR_SDLY":0.0,"Occupancy_Plan":60.0,"Occupancy_LY":15.4,"BuildingType":"Ramp-up"},{"Building":"SOL","Owner":"Yellow Tree","Month":"December","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":589,"Occupancy":0.0,"Revenue_Plan":16217.0,"Revenue_SDLY":0.0,"ADR_Plan":47.98,"ADR_SDLY":0.0,"Occupancy_Plan":57.4,"Occupancy_LY":17.9,"BuildingType":"Ramp-up"},{"Building":"Sublime","Owner":"ZOIA","Month":"January","Revenue":6600.0,"Revenue_Short":6600.0,"Revenue_Long":0.0,"ADR":235.71,"ADR_Short":235.71,"ADR_Long":0.0,"RoomNights":28.0,"RoomNights_Short":28.0,"RoomNights_Long":0.0,"AvailableNights":31,"Occupancy":90.3,"Revenue_Plan":6600.0,"Revenue_SDLY":11610.0,"ADR_Plan":212.9,"ADR_SDLY":374.52,"Occupancy_Plan":100.0,"Occupancy_LY":100.0,"BuildingType":"Stabilized"},{"Building":"Sublime","Owner":"ZOIA","Month":"February","Revenue":6600.0,"Revenue_Short":6600.0,"Revenue_Long":0.0,"ADR":212.9,"ADR_Short":212.9,"ADR_Long":0.0,"RoomNights":31.0,"RoomNights_Short":31.0,"RoomNights_Long":0.0,"AvailableNights":28,"Occupancy":110.7,"Revenue_Plan":6600.0,"Revenue_SDLY":10487.0,"ADR_Plan":235.71,"ADR_SDLY":374.54,"Occupancy_Plan":100.0,"Occupancy_LY":100.0,"BuildingType":"Stabilized"},{"Building":"Sublime","Owner":"ZOIA","Month":"March","Revenue":6600.0,"Revenue_Short":6600.0,"Revenue_Long":0.0,"ADR":220.0,"ADR_Short":220.0,"ADR_Long":0.0,"RoomNights":30.0,"RoomNights_Short":30.0,"RoomNights_Long":0.0,"AvailableNights":31,"Occupancy":96.8,"Revenue_Plan":6600.0,"Revenue_SDLY":11610.0,"ADR_Plan":212.9,"ADR_SDLY":374.52,"Occupancy_Plan":100.0,"Occupancy_LY":100.0,"BuildingType":"Stabilized"},{"Building":"Sublime","Owner":"ZOIA","Month":"April","Revenue":6600.0,"Revenue_Short":6600.0,"Revenue_Long":0.0,"ADR":212.9,"ADR_Short":212.9,"ADR_Long":0.0,"RoomNights":31.0,"RoomNights_Short":31.0,"RoomNights_Long":0.0,"AvailableNights":30,"Occupancy":103.3,"Revenue_Plan":6600.0,"Revenue_SDLY":11236.0,"ADR_Plan":220.0,"ADR_SDLY":374.53,"Occupancy_Plan":100.0,"Occupancy_LY":100.0,"BuildingType":"Stabilized"},{"Building":"Sublime","Owner":"ZOIA","Month":"May","Revenue":6600.0,"Revenue_Short":6600.0,"Revenue_Long":0.0,"ADR":220.0,"ADR_Short":220.0,"ADR_Long":0.0,"RoomNights":30.0,"RoomNights_Short":30.0,"RoomNights_Long":0.0,"AvailableNights":31,"Occupancy":96.8,"Revenue_Plan":6600.0,"Revenue_SDLY":11610.0,"ADR_Plan":212.9,"ADR_SDLY":374.52,"Occupancy_Plan":100.0,"Occupancy_LY":100.0,"BuildingType":"Stabilized"},{"Building":"Sublime","Owner":"ZOIA","Month":"June","Revenue":6600.0,"Revenue_Short":6600.0,"Revenue_Long":0.0,"ADR":212.9,"ADR_Short":212.9,"ADR_Long":0.0,"RoomNights":31.0,"RoomNights_Short":31.0,"RoomNights_Long":0.0,"AvailableNights":30,"Occupancy":103.3,"Revenue_Plan":6600.0,"Revenue_SDLY":11236.0,"ADR_Plan":220.0,"ADR_SDLY":374.53,"Occupancy_Plan":100.0,"Occupancy_LY":100.0,"BuildingType":"Stabilized"},{"Building":"Sublime","Owner":"ZOIA","Month":"July","Revenue":6600.0,"Revenue_Short":6600.0,"Revenue_Long":0.0,"ADR":212.9,"ADR_Short":212.9,"ADR_Long":0.0,"RoomNights":31.0,"RoomNights_Short":31.0,"RoomNights_Long":0.0,"AvailableNights":31,"Occupancy":100.0,"Revenue_Plan":2200.0,"Revenue_SDLY":1124.0,"ADR_Plan":220.0,"ADR_SDLY":374.67,"Occupancy_Plan":32.3,"Occupancy_LY":30.0,"BuildingType":"Stabilized"},{"Building":"Sublime","Owner":"ZOIA","Month":"August","Revenue":6600.0,"Revenue_Short":6600.0,"Revenue_Long":0.0,"ADR":220.0,"ADR_Short":220.0,"ADR_Long":0.0,"RoomNights":30.0,"RoomNights_Short":30.0,"RoomNights_Long":0.0,"AvailableNights":31,"Occupancy":96.8,"Revenue_Plan":6600.0,"Revenue_SDLY":0.0,"ADR_Plan":212.9,"ADR_SDLY":0.0,"Occupancy_Plan":100.0,"Occupancy_LY":6.5,"BuildingType":"Stabilized"},{"Building":"Sublime","Owner":"ZOIA","Month":"September","Revenue":6600.0,"Revenue_Short":6600.0,"Revenue_Long":0.0,"ADR":212.9,"ADR_Short":212.9,"ADR_Long":0.0,"RoomNights":31.0,"RoomNights_Short":31.0,"RoomNights_Long":0.0,"AvailableNights":30,"Occupancy":103.3,"Revenue_Plan":6600.0,"Revenue_SDLY":0.0,"ADR_Plan":220.0,"ADR_SDLY":0.0,"Occupancy_Plan":100.0,"Occupancy_LY":6.7,"BuildingType":"Stabilized"},{"Building":"Sublime","Owner":"ZOIA","Month":"October","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":31,"Occupancy":0.0,"Revenue_Plan":6600.0,"Revenue_SDLY":0.0,"ADR_Plan":212.9,"ADR_SDLY":0.0,"Occupancy_Plan":100.0,"Occupancy_LY":93.5,"BuildingType":"Stabilized"},{"Building":"Sublime","Owner":"ZOIA","Month":"November","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":30,"Occupancy":0.0,"Revenue_Plan":6600.0,"Revenue_SDLY":0.0,"ADR_Plan":220.0,"ADR_SDLY":0.0,"Occupancy_Plan":100.0,"Occupancy_LY":96.7,"BuildingType":"Stabilized"},{"Building":"Sublime","Owner":"ZOIA","Month":"December","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":31,"Occupancy":0.0,"Revenue_Plan":6600.0,"Revenue_SDLY":0.0,"ADR_Plan":212.9,"ADR_SDLY":0.0,"Occupancy_Plan":100.0,"Occupancy_LY":100.0,"BuildingType":"Stabilized"},{"Building":"The Gate","Owner":"Yellow Tree","Month":"January","Revenue":10903.42,"Revenue_Short":10903.42,"Revenue_Long":0.0,"ADR":80.17,"ADR_Short":80.17,"ADR_Long":0.0,"RoomNights":136.0,"RoomNights_Short":136.0,"RoomNights_Long":0.0,"AvailableNights":186,"Occupancy":73.1,"Revenue_Plan":10850.0,"Revenue_SDLY":6875.36,"ADR_Plan":0.0,"ADR_SDLY":77.25,"Occupancy_Plan":81.7,"Occupancy_LY":65.0,"BuildingType":"Stabilized"},{"Building":"The Gate","Owner":"Yellow Tree","Month":"February","Revenue":13287.46,"Revenue_Short":13287.46,"Revenue_Long":0.0,"ADR":81.52,"ADR_Short":81.52,"ADR_Long":0.0,"RoomNights":163.0,"RoomNights_Short":163.0,"RoomNights_Long":0.0,"AvailableNights":168,"Occupancy":97.0,"Revenue_Plan":10215.0,"Revenue_SDLY":6719.5,"ADR_Plan":0.0,"ADR_SDLY":76.36,"Occupancy_Plan":83.3,"Occupancy_LY":78.6,"BuildingType":"Stabilized"},{"Building":"The Gate","Owner":"Yellow Tree","Month":"March","Revenue":9462.97,"Revenue_Short":9462.97,"Revenue_Long":0.0,"ADR":122.9,"ADR_Short":122.9,"ADR_Long":0.0,"RoomNights":77.0,"RoomNights_Short":77.0,"RoomNights_Long":0.0,"AvailableNights":186,"Occupancy":41.4,"Revenue_Plan":12000.0,"Revenue_SDLY":9909.74,"ADR_Plan":0.0,"ADR_SDLY":90.09,"Occupancy_Plan":83.9,"Occupancy_LY":72.4,"BuildingType":"Stabilized"},{"Building":"The Gate","Owner":"Yellow Tree","Month":"April","Revenue":13294.57,"Revenue_Short":13294.57,"Revenue_Long":0.0,"ADR":114.61,"ADR_Short":114.61,"ADR_Long":0.0,"RoomNights":116.0,"RoomNights_Short":116.0,"RoomNights_Long":0.0,"AvailableNights":180,"Occupancy":64.4,"Revenue_Plan":14800.0,"Revenue_SDLY":11319.51,"ADR_Plan":0.0,"ADR_SDLY":97.58,"Occupancy_Plan":87.2,"Occupancy_LY":83.5,"BuildingType":"Stabilized"},{"Building":"The Gate","Owner":"Yellow Tree","Month":"May","Revenue":22601.25,"Revenue_Short":22601.25,"Revenue_Long":0.0,"ADR":171.22,"ADR_Short":171.22,"ADR_Long":0.0,"RoomNights":132.0,"RoomNights_Short":132.0,"RoomNights_Long":0.0,"AvailableNights":186,"Occupancy":71.0,"Revenue_Plan":24193.0,"Revenue_SDLY":14481.57,"ADR_Plan":0.0,"ADR_SDLY":116.79,"Occupancy_Plan":90.9,"Occupancy_LY":88.6,"BuildingType":"Stabilized"},{"Building":"The Gate","Owner":"Yellow Tree","Month":"June","Revenue":10068.73,"Revenue_Short":10068.73,"Revenue_Long":0.0,"ADR":183.07,"ADR_Short":183.07,"ADR_Long":0.0,"RoomNights":55.0,"RoomNights_Short":55.0,"RoomNights_Long":0.0,"AvailableNights":180,"Occupancy":30.6,"Revenue_Plan":23626.0,"Revenue_SDLY":12616.56,"ADR_Plan":0.0,"ADR_SDLY":150.2,"Occupancy_Plan":92.2,"Occupancy_LY":93.8,"BuildingType":"Stabilized"},{"Building":"The Gate","Owner":"Yellow Tree","Month":"July","Revenue":5022.1,"Revenue_Short":5022.1,"Revenue_Long":0.0,"ADR":162.0,"ADR_Short":162.0,"ADR_Long":0.0,"RoomNights":31.0,"RoomNights_Short":31.0,"RoomNights_Long":0.0,"AvailableNights":186,"Occupancy":16.7,"Revenue_Plan":18730.0,"Revenue_SDLY":8891.82,"ADR_Plan":0.0,"ADR_SDLY":143.42,"Occupancy_Plan":86.0,"Occupancy_LY":83.6,"BuildingType":"Stabilized"},{"Building":"The Gate","Owner":"Yellow Tree","Month":"August","Revenue":6438.48,"Revenue_Short":6438.48,"Revenue_Long":0.0,"ADR":160.96,"ADR_Short":160.96,"ADR_Long":0.0,"RoomNights":40.0,"RoomNights_Short":40.0,"RoomNights_Long":0.0,"AvailableNights":186,"Occupancy":21.5,"Revenue_Plan":17058.0,"Revenue_SDLY":4231.94,"ADR_Plan":0.0,"ADR_SDLY":141.06,"Occupancy_Plan":80.6,"Occupancy_LY":79.2,"BuildingType":"Stabilized"},{"Building":"The Gate","Owner":"Yellow Tree","Month":"September","Revenue":4259.07,"Revenue_Short":4259.07,"Revenue_Long":0.0,"ADR":266.19,"ADR_Short":266.19,"ADR_Long":0.0,"RoomNights":16.0,"RoomNights_Short":16.0,"RoomNights_Long":0.0,"AvailableNights":180,"Occupancy":8.9,"Revenue_Plan":19857.0,"Revenue_SDLY":5111.61,"ADR_Plan":0.0,"ADR_SDLY":141.99,"Occupancy_Plan":92.8,"Occupancy_LY":95.4,"BuildingType":"Stabilized"},{"Building":"The Gate","Owner":"Yellow Tree","Month":"October","Revenue":3899.99,"Revenue_Short":3899.99,"Revenue_Long":0.0,"ADR":169.56,"ADR_Short":169.56,"ADR_Long":0.0,"RoomNights":23.0,"RoomNights_Short":23.0,"RoomNights_Long":0.0,"AvailableNights":186,"Occupancy":12.4,"Revenue_Plan":17483.0,"Revenue_SDLY":1744.38,"ADR_Plan":0.0,"ADR_SDLY":116.29,"Occupancy_Plan":83.3,"Occupancy_LY":88.8,"BuildingType":"Stabilized"},{"Building":"The Gate","Owner":"Yellow Tree","Month":"November","Revenue":324.38,"Revenue_Short":324.38,"Revenue_Long":0.0,"ADR":162.19,"ADR_Short":162.19,"ADR_Long":0.0,"RoomNights":2.0,"RoomNights_Short":2.0,"RoomNights_Long":0.0,"AvailableNights":180,"Occupancy":1.1,"Revenue_Plan":12490.0,"Revenue_SDLY":631.36,"ADR_Plan":0.0,"ADR_SDLY":105.23,"Occupancy_Plan":81.1,"Occupancy_LY":60.9,"BuildingType":"Stabilized"},{"Building":"The Gate","Owner":"Yellow Tree","Month":"December","Revenue":0,"Revenue_Short":0,"Revenue_Long":0,"ADR":0,"ADR_Short":0,"ADR_Long":0,"RoomNights":0,"RoomNights_Short":0,"RoomNights_Long":0,"AvailableNights":186,"Occupancy":0.0,"Revenue_Plan":13461.0,"Revenue_SDLY":1921.37,"ADR_Plan":0.0,"ADR_SDLY":120.09,"Occupancy_Plan":88.2,"Occupancy_LY":62.8,"BuildingType":"Stabilized"},{"Building":"The HILL","Owner":"Chenavari","Month":"January","Revenue":9225.38,"Revenue_Short":9225.38,"Revenue_Long":0.0,"ADR":58.39,"ADR_Short":58.39,"ADR_Long":0.0,"RoomNights":158.0,"RoomNights_Short":158.0,"RoomNights_Long":0.0,"AvailableNights":310,"Occupancy":51.0,"Revenue_Plan":7893.0,"Revenue_SDLY":5391.19,"ADR_Plan":41.98,"ADR_SDLY":60.58,"Occupancy_Plan":67.4,"Occupancy_LY":32.5,"BuildingType":"Stabilized"},{"Building":"The HILL","Owner":"Chenavari","Month":"February","Revenue":8486.46,"Revenue_Short":8486.46,"Revenue_Long":0.0,"ADR":55.83,"ADR_Short":55.83,"ADR_Long":0.0,"RoomNights":152.0,"RoomNights_Short":152.0,"RoomNights_Long":0.0,"AvailableNights":280,"Occupancy":54.3,"Revenue_Plan":9263.0,"Revenue_SDLY":8719.24,"ADR_Plan":47.5,"ADR_SDLY":51.9,"Occupancy_Plan":77.4,"Occupancy_LY":71.2,"BuildingType":"Stabilized"},{"Building":"The HILL","Owner":"Chenavari","Month":"March","Revenue":14215.51,"Revenue_Short":14215.51,"Revenue_Long":0.0,"ADR":74.43,"ADR_Short":74.43,"ADR_Long":0.0,"RoomNights":191.0,"RoomNights_Short":191.0,"RoomNights_Long":0.0,"AvailableNights":310,"Occupancy":61.6,"Revenue_Plan":12801.0,"Revenue_SDLY":11474.93,"ADR_Plan":53.34,"ADR_SDLY":57.66,"Occupancy_Plan":86.0,"Occupancy_LY":71.8,"BuildingType":"Stabilized"},{"Building":"The HILL","Owner":"Chenavari","Month":"April","Revenue":17024.24,"Revenue_Short":17024.24,"Revenue_Long":0.0,"ADR":81.46,"ADR_Short":81.46,"ADR_Long":0.0,"RoomNights":209.0,"RoomNights_Short":209.0,"RoomNights_Long":0.0,"AvailableNights":300,"Occupancy":69.7,"Revenue_Plan":16077.0,"Revenue_SDLY":14420.82,"ADR_Plan":65.62,"ADR_SDLY":67.07,"Occupancy_Plan":90.7,"Occupancy_LY":81.7,"BuildingType":"Stabilized"},{"Building":"The HILL","Owner":"Chenavari","Month":"May","Revenue":22097.02,"Revenue_Short":22097.02,"Revenue_Long":0.0,"ADR":117.54,"ADR_Short":117.54,"ADR_Long":0.0,"RoomNights":188.0,"RoomNights_Short":188.0,"RoomNights_Long":0.0,"AvailableNights":310,"Occupancy":60.6,"Revenue_Plan":23578.0,"Revenue_SDLY":17607.54,"ADR_Plan":94.31,"ADR_SDLY":82.28,"Occupancy_Plan":89.6,"Occupancy_LY":79.4,"BuildingType":"Stabilized"},{"Building":"The HILL","Owner":"Chenavari","Month":"June","Revenue":5680.12,"Revenue_Short":5680.12,"Revenue_Long":0.0,"ADR":83.53,"ADR_Short":83.53,"ADR_Long":0.0,"RoomNights":68.0,"RoomNights_Short":68.0,"RoomNights_Long":0.0,"AvailableNights":300,"Occupancy":22.7,"Revenue_Plan":21538.0,"Revenue_SDLY":10612.42,"ADR_Plan":93.64,"ADR_SDLY":79.79,"Occupancy_Plan":85.2,"Occupancy_LY":72.1,"BuildingType":"Stabilized"},{"Building":"The HILL","Owner":"Chenavari","Month":"July","Revenue":6522.27,"Revenue_Short":6522.27,"Revenue_Long":0.0,"ADR":88.14,"ADR_Short":88.14,"ADR_Long":0.0,"RoomNights":74.0,"RoomNights_Short":74.0,"RoomNights_Long":0.0,"AvailableNights":310,"Occupancy":23.9,"Revenue_Plan":16346.0,"Revenue_SDLY":11618.02,"ADR_Plan":74.3,"ADR_SDLY":82.4,"Occupancy_Plan":78.9,"Occupancy_LY":61.1,"BuildingType":"Stabilized"},{"Building":"The HILL","Owner":"Chenavari","Month":"August","Revenue":7108.26,"Revenue_Short":7108.26,"Revenue_Long":0.0,"ADR":92.32,"ADR_Short":92.32,"ADR_Long":0.0,"RoomNights":77.0,"RoomNights_Short":77.0,"RoomNights_Long":0.0,"AvailableNights":310,"Occupancy":24.8,"Revenue_Plan":14013.0,"Revenue_SDLY":6656.98,"ADR_Plan":63.7,"ADR_SDLY":74.8,"Occupancy_Plan":78.9,"Occupancy_LY":63.3,"BuildingType":"Stabilized"},{"Building":"The HILL","Owner":"Chenavari","Month":"September","Revenue":5463.66,"Revenue_Short":5463.66,"Revenue_Long":0.0,"ADR":84.06,"ADR_Short":84.06,"ADR_Long":0.0,"RoomNights":65.0,"RoomNights_Short":65.0,"RoomNights_Long":0.0,"AvailableNights":300,"Occupancy":21.7,"Revenue_Plan":20426.0,"Revenue_SDLY":6495.39,"ADR_Plan":83.37,"ADR_SDLY":84.36,"Occupancy_Plan":90.7,"Occupancy_LY":80.6,"BuildingType":"Stabilized"},{"Building":"The HILL","Owner":"Chenavari","Month":"October","Revenue":4950.0,"Revenue_Short":4950.0,"Revenue_Long":0.0,"ADR":82.5,"ADR_Short":82.5,"ADR_Long":0.0,"RoomNights":60.0,"RoomNights_Short":60.0,"RoomNights_Long":0.0,"AvailableNights":310,"Occupancy":19.4,"Revenue_Plan":21657.0,"Revenue_SDLY":6817.24,"ADR_Plan":79.04,"ADR_SDLY":76.6,"Occupancy_Plan":98.2,"Occupancy_LY":83.9,"BuildingType":"Stabilized"},{"Building":"The HILL","Owner":"Chenavari","Month":"November","Revenue":4950.0,"Revenue_Short":4950.0,"Revenue_Long":0.0,"ADR":79.84,"ADR_Short":79.84,"ADR_Long":0.0,"RoomNights":62.0,"RoomNights_Short":62.0,"RoomNights_Long":0.0,"AvailableNights":300,"Occupancy":20.7,"Revenue_Plan":10468.0,"Revenue_SDLY":2097.48,"ADR_Plan":55.39,"ADR_SDLY":69.92,"Occupancy_Plan":70.0,"Occupancy_LY":74.3,"BuildingType":"Stabilized"},{"Building":"The HILL","Owner":"Chenavari","Month":"December","Revenue":4950.0,"Revenue_Short":4950.0,"Revenue_Long":0.0,"ADR":79.84,"ADR_Short":79.84,"ADR_Long":0.0,"RoomNights":62.0,"RoomNights_Short":62.0,"RoomNights_Long":0.0,"AvailableNights":310,"Occupancy":20.0,"Revenue_Plan":11714.0,"Revenue_SDLY":2580.02,"ADR_Plan":56.86,"ADR_SDLY":75.88,"Occupancy_Plan":73.8,"Occupancy_LY":65.2,"BuildingType":"Stabilized"},{"Building":"The MET","Owner":"Chenavari","Month":"January","Revenue":15155.32,"Revenue_Short":15155.32,"Revenue_Long":0.0,"ADR":36.87,"ADR_Short":36.87,"ADR_Long":0.0,"RoomNights":411.0,"RoomNights_Short":411.0,"RoomNights_Long":0.0,"AvailableNights":558,"Occupancy":73.7,"Revenue_Plan":11083.0,"Revenue_SDLY":6636.73,"ADR_Plan":33.58,"ADR_SDLY":42.0,"Occupancy_Plan":59.1,"Occupancy_LY":28.9,"BuildingType":"Stabilized"},{"Building":"The MET","Owner":"Chenavari","Month":"February","Revenue":13348.52,"Revenue_Short":11918.55,"Revenue_Long":1429.97,"ADR":36.77,"ADR_Short":37.96,"ADR_Long":29.18,"RoomNights":363.0,"RoomNights_Short":314.0,"RoomNights_Long":49.0,"AvailableNights":504,"Occupancy":72.0,"Revenue_Plan":11494.0,"Revenue_SDLY":7127.2,"ADR_Plan":33.32,"ADR_SDLY":40.96,"Occupancy_Plan":68.5,"Occupancy_LY":36.6,"BuildingType":"Stabilized"},{"Building":"The MET","Owner":"Chenavari","Month":"March","Revenue":17707.12,"Revenue_Short":15380.93,"Revenue_Long":2326.19,"ADR":43.61,"ADR_Short":42.14,"ADR_Long":56.74,"RoomNights":406.0,"RoomNights_Short":365.0,"RoomNights_Long":41.0,"AvailableNights":558,"Occupancy":72.8,"Revenue_Plan":12932.0,"Revenue_SDLY":9666.71,"ADR_Plan":34.03,"ADR_SDLY":36.07,"Occupancy_Plan":68.1,"Occupancy_LY":49.0,"BuildingType":"Stabilized"},{"Building":"The MET","Owner":"Chenavari","Month":"April","Revenue":24163.24,"Revenue_Short":24163.24,"Revenue_Long":0.0,"ADR":48.62,"ADR_Short":48.62,"ADR_Long":0.0,"RoomNights":497.0,"RoomNights_Short":497.0,"RoomNights_Long":0.0,"AvailableNights":540,"Occupancy":92.0,"Revenue_Plan":17622.0,"Revenue_SDLY":14023.69,"ADR_Plan":42.98,"ADR_SDLY":44.24,"Occupancy_Plan":75.9,"Occupancy_LY":59.8,"BuildingType":"Stabilized"},{"Building":"The MET","Owner":"Chenavari","Month":"May","Revenue":27739.56,"Revenue_Short":27739.56,"Revenue_Long":0.0,"ADR":62.76,"ADR_Short":62.76,"ADR_Long":0.0,"RoomNights":442.0,"RoomNights_Short":442.0,"RoomNights_Long":0.0,"AvailableNights":558,"Occupancy":79.2,"Revenue_Plan":27521.0,"Revenue_SDLY":18238.89,"ADR_Plan":53.75,"ADR_SDLY":47.13,"Occupancy_Plan":91.8,"Occupancy_LY":85.6,"BuildingType":"Stabilized"},{"Building":"The MET","Owner":"Chenavari","Month":"June","Revenue":6991.85,"Revenue_Short":6991.85,"Revenue_Long":0.0,"ADR":46.61,"ADR_Short":46.61,"ADR_Long":0.0,"RoomNights":150.0,"RoomNights_Short":150.0,"RoomNights_Long":0.0,"AvailableNights":540,"Occupancy":27.8,"Revenue_Plan":23749.0,"Revenue_SDLY":7301.55,"ADR_Plan":52.78,"ADR_SDLY":44.52,"Occupancy_Plan":83.3,"Occupancy_LY":69.8,"BuildingType":"Stabilized"},{"Building":"The MET","Owner":"Chenavari","Month":"July","Revenue":9938.67,"Revenue_Short":9938.67,"Revenue_Long":0.0,"ADR":52.59,"ADR_Short":52.59,"ADR_Long":0.0,"RoomNights":189.0,"RoomNights_Short":189.0,"RoomNights_Long":0.0,"AvailableNights":558,"Occupancy":33.9,"Revenue_Plan":19417.0,"Revenue_SDLY":5551.01,"ADR_Plan":46.56,"ADR_SDLY":50.93,"Occupancy_Plan":74.7,"Occupancy_LY":63.0,"BuildingType":"Stabilized"},{"Building":"The MET","Owner":"Chenavari","Month":"August","Revenue":7952.28,"Revenue_Short":7952.28,"Revenue_Long":0.0,"ADR":64.13,"ADR_Short":64.13,"ADR_Long":0.0,"RoomNights":124.0,"RoomNights_Short":124.0,"RoomNights_Long":0.0,"AvailableNights":558,"Occupancy":22.2,"Revenue_Plan":17832.0,"Revenue_SDLY":6694.84,"ADR_Plan":44.03,"ADR_SDLY":51.5,"Occupancy_Plan":72.6,"Occupancy_LY":59.0,"BuildingType":"Stabilized"},{"Building":"The MET","Owner":"Chenavari","Month":"September","Revenue":2926.33,"Revenue_Short":2926.33,"Revenue_Long":0.0,"ADR":27.35,"ADR_Short":27.35,"ADR_Long":0.0,"RoomNights":107.0,"RoomNights_Short":107.0,"RoomNights_Long":0.0,"AvailableNights":540,"Occupancy":19.8,"Revenue_Plan":24143.0,"Revenue_SDLY":4135.08,"ADR_Plan":51.92,"ADR_SDLY":48.65,"Occupancy_Plan":86.1,"Occupancy_LY":85.0,"BuildingType":"Stabilized"},{"Building":"The MET","Owner":"Chenavari","Month":"October","Revenue":2250.0,"Revenue_Short":2250.0,"Revenue_Long":0.0,"ADR":25.0,"ADR_Short":25.0,"ADR_Long":0.0,"RoomNights":90.0,"RoomNights_Short":90.0,"RoomNights_Long":0.0,"AvailableNights":558,"Occupancy":16.1,"Revenue_Plan":21825.0,"Revenue_SDLY":2782.55,"ADR_Plan":45.47,"ADR_SDLY":44.88,"Occupancy_Plan":86.0,"Occupancy_LY":84.7,"BuildingType":"Stabilized"},{"Building":"The MET","Owner":"Chenavari","Month":"November","Revenue":2250.0,"Revenue_Short":2250.0,"Revenue_Long":0.0,"ADR":24.19,"ADR_Short":24.19,"ADR_Long":0.0,"RoomNights":93.0,"RoomNights_Short":93.0,"RoomNights_Long":0.0,"AvailableNights":540,"Occupancy":17.2,"Revenue_Plan":16534.0,"Revenue_SDLY":646.33,"ADR_Plan":42.95,"ADR_SDLY":21.54,"Occupancy_Plan":71.3,"Occupancy_LY":70.1,"BuildingType":"Stabilized"},{"Building":"The MET","Owner":"Chenavari","Month":"December","Revenue":2250.0,"Revenue_Short":2250.0,"Revenue_Long":0.0,"ADR":24.19,"ADR_Short":24.19,"ADR_Long":0.0,"RoomNights":93.0,"RoomNights_Short":93.0,"RoomNights_Long":0.0,"AvailableNights":558,"Occupancy":16.7,"Revenue_Plan":17002.0,"Revenue_SDLY":646.77,"ADR_Plan":53.13,"ADR_SDLY":20.86,"Occupancy_Plan":57.3,"Occupancy_LY":57.0,"BuildingType":"Stabilized"},{"Building":"Verve","Owner":"ZOIA","Month":"January","Revenue":11385.9,"Revenue_Short":11385.9,"Revenue_Long":0.0,"ADR":39.26,"ADR_Short":39.26,"ADR_Long":0.0,"RoomNights":290.0,"RoomNights_Short":290.0,"RoomNights_Long":0.0,"AvailableNights":341,"Occupancy":85.0,"Revenue_Plan":7524.0,"Revenue_SDLY":0.0,"ADR_Plan":28.07,"ADR_SDLY":0.0,"Occupancy_Plan":78.6,"Occupancy_LY":0.0,"BuildingType":"Stabilized"},{"Building":"Verve","Owner":"ZOIA","Month":"February","Revenue":8654.11,"Revenue_Short":8654.11,"Revenue_Long":0.0,"ADR":38.12,"ADR_Short":38.12,"ADR_Long":0.0,"RoomNights":227.0,"RoomNights_Short":227.0,"RoomNights_Long":0.0,"AvailableNights":308,"Occupancy":73.7,"Revenue_Plan":6880.0,"Revenue_SDLY":0.0,"ADR_Plan":27.63,"ADR_SDLY":0.0,"Occupancy_Plan":80.8,"Occupancy_LY":0.0,"BuildingType":"Stabilized"},{"Building":"Verve","Owner":"ZOIA","Month":"March","Revenue":9224.13,"Revenue_Short":9224.13,"Revenue_Long":0.0,"ADR":39.09,"ADR_Short":39.09,"ADR_Long":0.0,"RoomNights":236.0,"RoomNights_Short":236.0,"RoomNights_Long":0.0,"AvailableNights":341,"Occupancy":69.2,"Revenue_Plan":8501.0,"Revenue_SDLY":0.0,"ADR_Plan":31.03,"ADR_SDLY":0.0,"Occupancy_Plan":80.4,"Occupancy_LY":0.0,"BuildingType":"Stabilized"},{"Building":"Verve","Owner":"ZOIA","Month":"April","Revenue":13082.58,"Revenue_Short":13082.58,"Revenue_Long":0.0,"ADR":42.34,"ADR_Short":42.34,"ADR_Long":0.0,"RoomNights":309.0,"RoomNights_Short":309.0,"RoomNights_Long":0.0,"AvailableNights":330,"Occupancy":93.6,"Revenue_Plan":8817.0,"Revenue_SDLY":0.0,"ADR_Plan":31.6,"ADR_SDLY":0.0,"Occupancy_Plan":84.5,"Occupancy_LY":0.0,"BuildingType":"Stabilized"},{"Building":"Verve","Owner":"ZOIA","Month":"May","Revenue":13271.38,"Revenue_Short":13271.38,"Revenue_Long":0.0,"ADR":62.9,"ADR_Short":62.9,"ADR_Long":0.0,"RoomNights":211.0,"RoomNights_Short":211.0,"RoomNights_Long":0.0,"AvailableNights":341,"Occupancy":61.9,"Revenue_Plan":14952.0,"Revenue_SDLY":1149.12,"ADR_Plan":48.55,"ADR_SDLY":60.48,"Occupancy_Plan":90.3,"Occupancy_LY":77.8,"BuildingType":"Stabilized"},{"Building":"Verve","Owner":"ZOIA","Month":"June","Revenue":9936.35,"Revenue_Short":9936.35,"Revenue_Long":0.0,"ADR":51.75,"ADR_Short":51.75,"ADR_Long":0.0,"RoomNights":192.0,"RoomNights_Short":192.0,"RoomNights_Long":0.0,"AvailableNights":330,"Occupancy":58.2,"Revenue_Plan":14354.0,"Revenue_SDLY":1341.08,"ADR_Plan":47.22,"ADR_SDLY":67.05,"Occupancy_Plan":92.1,"Occupancy_LY":73.0,"BuildingType":"Stabilized"},{"Building":"Verve","Owner":"ZOIA","Month":"July","Revenue":7391.91,"Revenue_Short":7391.91,"Revenue_Long":0.0,"ADR":48.95,"ADR_Short":48.95,"ADR_Long":0.0,"RoomNights":151.0,"RoomNights_Short":151.0,"RoomNights_Long":0.0,"AvailableNights":341,"Occupancy":44.3,"Revenue_Plan":9557.0,"Revenue_SDLY":648.97,"ADR_Plan":33.42,"ADR_SDLY":72.11,"Occupancy_Plan":83.9,"Occupancy_LY":13.8,"BuildingType":"Stabilized"},{"Building":"Verve","Owner":"ZOIA","Month":"August","Revenue":4213.71,"Revenue_Short":4213.71,"Revenue_Long":0.0,"ADR":40.91,"ADR_Short":40.91,"ADR_Long":0.0,"RoomNights":103.0,"RoomNights_Short":103.0,"RoomNights_Long":0.0,"AvailableNights":341,"Occupancy":30.2,"Revenue_Plan":9448.0,"Revenue_SDLY":0.0,"ADR_Plan":33.03,"ADR_SDLY":0.0,"Occupancy_Plan":83.9,"Occupancy_LY":16.8,"BuildingType":"Stabilized"},{"Building":"Verve","Owner":"ZOIA","Month":"September","Revenue":2302.33,"Revenue_Short":2302.33,"Revenue_Long":0.0,"ADR":35.42,"ADR_Short":35.42,"ADR_Long":0.0,"RoomNights":65.0,"RoomNights_Short":65.0,"RoomNights_Long":0.0,"AvailableNights":330,"Occupancy":19.7,"Revenue_Plan":13437.0,"Revenue_SDLY":486.95,"ADR_Plan":42.12,"ADR_SDLY":69.56,"Occupancy_Plan":96.7,"Occupancy_LY":80.5,"BuildingType":"Stabilized"},{"Building":"Verve","Owner":"ZOIA","Month":"October","Revenue":2050.0,"Revenue_Short":2050.0,"Revenue_Long":0.0,"ADR":34.17,"ADR_Short":34.17,"ADR_Long":0.0,"RoomNights":60.0,"RoomNights_Short":60.0,"RoomNights_Long":0.0,"AvailableNights":341,"Occupancy":17.6,"Revenue_Plan":12561.0,"Revenue_SDLY":0.0,"ADR_Plan":39.01,"ADR_SDLY":0.0,"Occupancy_Plan":94.4,"Occupancy_LY":77.2,"BuildingType":"Stabilized"},{"Building":"Verve","Owner":"ZOIA","Month":"November","Revenue":2894.46,"Revenue_Short":2894.46,"Revenue_Long":0.0,"ADR":41.35,"ADR_Short":41.35,"ADR_Long":0.0,"RoomNights":70.0,"RoomNights_Short":70.0,"RoomNights_Long":0.0,"AvailableNights":330,"Occupancy":21.2,"Revenue_Plan":9847.0,"Revenue_SDLY":357.06,"ADR_Plan":34.19,"ADR_SDLY":119.02,"Occupancy_Plan":87.3,"Occupancy_LY":55.4,"BuildingType":"Stabilized"},{"Building":"Verve","Owner":"ZOIA","Month":"December","Revenue":1450.0,"Revenue_Short":1450.0,"Revenue_Long":0.0,"ADR":46.77,"ADR_Short":46.77,"ADR_Long":0.0,"RoomNights":31.0,"RoomNights_Short":31.0,"RoomNights_Long":0.0,"AvailableNights":341,"Occupancy":9.1,"Revenue_Plan":9022.0,"Revenue_SDLY":0.0,"ADR_Plan":30.69,"ADR_SDLY":0.0,"Occupancy_Plan":86.2,"Occupancy_LY":48.7,"BuildingType":"Stabilized"}];
+const PICKUP_DATA = {"Emper":{"June":{"weekly":4.12,"monthly":142.84}},"Leon":{"April":{"weekly":0,"monthly":421.5},"May":{"weekly":5725.71,"monthly":9241.79}},"MoRe":{"April":{"weekly":0,"monthly":7591.78},"May":{"weekly":3590.51,"monthly":20647.93},"June":{"weekly":2589.79,"monthly":17131.24},"July":{"weekly":504.53,"monthly":3819.19},"August":{"weekly":557.06,"monthly":3849.03},"September":{"weekly":231.06,"monthly":3338.24},"November":{"weekly":0,"monthly":336.07}},"The MET":{"April":{"weekly":0,"monthly":2228.05},"May":{"weekly":2629.58,"monthly":16179.16},"June":{"weekly":1187.97,"monthly":2245.51},"July":{"weekly":2352.61,"monthly":5961.81},"August":{"weekly":1037.7,"monthly":4325.73},"September":{"weekly":0,"monthly":840.0},"October":{"weekly":0,"monthly":700.0},"November":{"weekly":0,"monthly":700.0},"December":{"weekly":0,"monthly":700.0}},"OneZeroTwo":{"April":{"weekly":0,"monthly":1810.74},"May":{"weekly":640.7,"monthly":4323.73},"June":{"weekly":0,"monthly":304.5},"July":{"weekly":0,"monthly":1603.55},"August":{"weekly":350.39,"monthly":1039.47},"September":{"weekly":0,"monthly":2135.81}},"Verve":{"April":{"weekly":0,"monthly":1468.61},"May":{"weekly":3980.62,"monthly":5418.66},"June":{"weekly":0,"monthly":1542.41},"July":{"weekly":348.16,"monthly":818.86},"August":{"weekly":577.83,"monthly":702.45},"September":{"weekly":0,"monthly":252.33},"November":{"weekly":0,"monthly":447.72}},"SOL":{"April":{"weekly":0,"monthly":3160.32},"May":{"weekly":8121.1,"monthly":18168.76},"June":{"weekly":427.96,"monthly":3765.02},"July":{"weekly":235.03,"monthly":5009.66},"August":{"weekly":272.33,"monthly":1199.76},"September":{"weekly":0,"monthly":1397.0},"October":{"weekly":0,"monthly":740.0},"November":{"weekly":0,"monthly":740.0}},"MIXT":{"April":{"weekly":0,"monthly":8764.38},"May":{"weekly":15278.7,"monthly":27915.35},"June":{"weekly":2912.83,"monthly":2912.83},"July":{"weekly":0,"monthly":1088.62},"August":{"weekly":0,"monthly":423.17},"November":{"weekly":0,"monthly":468.79}},"Kookaki":{"April":{"weekly":0,"monthly":307.17},"May":{"weekly":894.46,"monthly":10416.34},"June":{"weekly":2758.23,"monthly":4392.59},"July":{"weekly":0,"monthly":5486.1},"August":{"weekly":0,"monthly":2297.49},"September":{"weekly":335.4,"monthly":1578.32},"October":{"weekly":490.22,"monthly":1414.0}},"The Gate":{"April":{"weekly":0,"monthly":2324.78},"May":{"weekly":483.2,"monthly":11781.27},"June":{"weekly":3791.74,"monthly":9206.79},"July":{"weekly":2191.89,"monthly":2754.89},"August":{"weekly":202.64,"monthly":3025.5},"September":{"weekly":442.2,"monthly":3206.9},"October":{"weekly":0,"monthly":2325.79}},"Kleo":{"April":{"weekly":0,"monthly":9764.63},"May":{"weekly":10123.27,"monthly":31368.22},"June":{"weekly":2549.63,"monthly":11627.14},"July":{"weekly":932.63,"monthly":7532.32},"August":{"weekly":338.79,"monthly":2590.24},"September":{"weekly":0,"monthly":7278.18},"November":{"weekly":0,"monthly":1028.88}},"The HILL":{"April":{"weekly":0,"monthly":2775.99},"May":{"weekly":2077.14,"monthly":14329.95},"June":{"weekly":0,"monthly":2250.0},"July":{"weekly":0,"monthly":2511.03},"August":{"weekly":0,"monthly":2250.0},"September":{"weekly":0,"monthly":2250.0},"October":{"weekly":0,"monthly":2250.0},"November":{"weekly":0,"monthly":2250.0},"December":{"weekly":0,"monthly":2250.0}},"SNUG":{"April":{"weekly":0,"monthly":3203.7},"May":{"weekly":3451.05,"monthly":11901.08},"June":{"weekly":683.63,"monthly":1317.93},"July":{"weekly":0,"monthly":2264.69},"September":{"weekly":495.79,"monthly":2050.78}}};
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const ALL_BUILDINGS = [...new Set(RAW_DATA.map(d=>d.Building))].sort();
+const ALL_TYPES     = [...new Set(RAW_DATA.map(d=>d.BuildingType))].sort();
+const OWNER_COLORS  = {'Yellow Tree':'yt','Chenavari':'ch','ZOIA':'zo'};
+
+let selBuildings = new Set(ALL_BUILDINGS);
+let selTypes     = new Set(ALL_TYPES);
+let charts = {};
+
+function fmt(n){return n>=1000?'€'+Math.round(n).toLocaleString('en'):'€'+n.toFixed(0);}
+function fmtK(n){return n>=1000000?'€'+(n/1000000).toFixed(1)+'M':n>=1000?'€'+(n/1000).toFixed(0)+'K':'€'+Math.round(n);}
+function pct(a,b){return b>0?((a/b-1)*100).toFixed(1)+'%':'—';}
+function dot(v,plan,ly){
+  const ref = plan>0?plan:ly>0?ly:0;
+  if(ref<=0)return'dot-n';
+  const r=v/ref;
+  if(r>=0.9)return'dot-g';
+  if(r>=0.7)return'dot-y';
+  return'dot-r';
+}
+function revColor(v,plan,ly){
+  const ref=plan>0?plan:ly>0?ly:0;
+  if(ref<=0)return'vs-na';
+  const r=v/ref;
+  return r>=0.9?'vs-ok':r>=0.7?'vs-warn':'vs-bad';
+}
+
+function getActiveBuildings(){
+  const owner = document.getElementById('ownerFilter').value;
+  const type  = selTypes;
+  return ALL_BUILDINGS.filter(b=>{
+    const r = RAW_DATA.find(d=>d.Building===b);
+    return selBuildings.has(b)
+      && (owner==='ALL'||r?.Owner===owner)
+      && (type.size===ALL_TYPES.length||type.has(r?.BuildingType));
+  });
+}
+
+function getFilteredData(activeBuildings){
+  const month = document.getElementById('monthFilter').value;
+  const lease = document.getElementById('leaseFilter').value;
+  return RAW_DATA.filter(d=>{
+    if(!activeBuildings.includes(d.Building)) return false;
+    if(month!=='ALL'&&d.Month!==month) return false;
+    return true;
+  });
+}
+
+function render(){
+  const active = getActiveBuildings();
+  const data   = getFilteredData(active);
+  const lease  = document.getElementById('leaseFilter').value;
+  
+  // KPIs
+  const totalRev  = data.reduce((s,d)=>s+(lease==='SHORT'?d.Revenue_Short:lease==='LONG'?d.Revenue_Long:d.Revenue),0);
+  const totalPlan = data.reduce((s,d)=>s+d.Revenue_Plan,0);
+  const totalRN   = data.reduce((s,d)=>s+(lease==='SHORT'?d.RoomNights_Short:lease==='LONG'?d.RoomNights_Long:d.RoomNights),0);
+  const totalAvail= data.reduce((s,d)=>s+d.AvailableNights,0);
+  const adr       = totalRN>0?totalRev/totalRN:0;
+  const planADR   = data.reduce((s,d)=>s+d.ADR_Plan*d.AvailableNights,0)/Math.max(1,totalAvail);
+
+  // YTD (Jan-May)
+  const ytdM = new Set(['January','February','March','April','May']);
+  const ytdD = data.filter(d=>ytdM.has(d.Month));
+  const ytdRev= ytdD.reduce((s,d)=>s+(lease==='SHORT'?d.Revenue_Short:lease==='LONG'?d.Revenue_Long:d.Revenue),0);
+  const ytdPlan=ytdD.reduce((s,d)=>s+d.Revenue_Plan,0);
+  const ytdRN = ytdD.reduce((s,d)=>s+(lease==='SHORT'?d.RoomNights_Short:lease==='LONG'?d.RoomNights_Long:d.RoomNights),0);
+  const ytdAv = ytdD.reduce((s,d)=>s+d.AvailableNights,0);
+  const ytdOcc= ytdAv>0?ytdRN/ytdAv*100:0;
+  const ytdOccPlan=ytdD.reduce((s,d)=>s+(d.Occupancy_Plan||0)*d.AvailableNights,0)/Math.max(1,ytdAv);
+
+  // Pickup
+  let totalW=0,totalM30=0;
+  const wFlat=[],mFlat=[];
+  for(const[bld,bdata] of Object.entries(PICKUP_DATA)){
+    if(!active.includes(bld)) continue;
+    for(const[month,vals] of Object.entries(bdata)){
+      if(vals.weekly) {totalW+=vals.weekly; wFlat.push({bld,month,v:vals.weekly});}
+      if(vals.monthly){totalM30+=vals.monthly; mFlat.push({bld,month,v:vals.monthly});}
+    }
+  }
+
+  // Update KPI DOM
+  el('kRevTotal').textContent = fmtK(totalRev);
+  el('kRevDelta').innerHTML = totalPlan>0?`<span class="${totalRev/totalPlan>=0.9?'up':'down'}">${pct(totalRev,totalPlan)} vs Plan</span>`:'';
+  el('kYTD').textContent = fmtK(ytdRev);
+  el('kYTDDelta').innerHTML = ytdPlan>0?`<span class="${ytdRev/ytdPlan>=0.9?'up':'down'}">${pct(ytdRev,ytdPlan)} vs Plan</span>`:'';
+  el('kADR').textContent = adr>0?'€'+Math.round(adr):'—';
+  el('kADRDelta').innerHTML = planADR>0?`<span class="${adr/planADR>=0.9?'up':'down'}">${pct(adr,planADR)} vs Plan</span>`:'';
+  el('kOcc').textContent = ytdOcc>0?ytdOcc.toFixed(1)+'%':'—';
+  el('kOccDelta').innerHTML = ytdOccPlan>0?`<span class="${ytdOcc>=ytdOccPlan*0.9?'up':'down'}">${(ytdOcc-ytdOccPlan).toFixed(1)}pp vs Plan</span>`:'';
+  el('kWPick').textContent = fmtK(totalW);
+  el('kMPick').textContent = fmtK(totalM30);
+
+  // Pickup mini
+  const top3w = wFlat.sort((a,b)=>b.v-a.v).slice(0,3);
+  el('kWPickMini').innerHTML = top3w.map(x=>`<div class="pickup-mini-row"><span>${x.bld.replace('The ','').replace('OneZeroTwo','102')}</span><span style="color:#10b981;font-weight:600">${fmtK(x.v)}</span></div>`).join('');
+  const top3m = mFlat.sort((a,b)=>b.v-a.v).slice(0,3);
+  el('kMPickMini').innerHTML = top3m.map(x=>`<div class="pickup-mini-row"><span>${x.bld.replace('The ','').replace('OneZeroTwo','102')}</span><span style="color:#8b5cf6;font-weight:600">${fmtK(x.v)}</span></div>`).join('');
+
+  renderCharts(data, active, lease);
+  renderPickupTables(wFlat, mFlat, active);
+  renderTable(data);
+  updateNarratives(data, active, totalRev, totalPlan, ytdRev, ytdOcc, ytdOccPlan, totalW, totalM30, wFlat, mFlat, lease);
+}
+
+function renderCharts(data, active, lease){
+  // Group by month
+  const revByMonth  = {}, planByMonth={}, occByMonth={}, planOccByMonth={}, adrByMonth={}, planAdrByMonth={};
+  const shortByMonth={}, longByMonth={};
+  for(const m of MONTHS){revByMonth[m]=0;planByMonth[m]=0;occByMonth[m]=0;planOccByMonth[m]=0;adrByMonth[m]=0;planAdrByMonth[m]=0;shortByMonth[m]=0;longByMonth[m]=0;}
+  let totalAvailByMonth={};
+  MONTHS.forEach(m=>totalAvailByMonth[m]=0);
+  for(const d of data){
+    const rev = lease==='SHORT'?d.Revenue_Short:lease==='LONG'?d.Revenue_Long:d.Revenue;
+    const rn  = lease==='SHORT'?d.RoomNights_Short:lease==='LONG'?d.RoomNights_Long:d.RoomNights;
+    revByMonth[d.Month]  +=rev;
+    planByMonth[d.Month] +=d.Revenue_Plan;
+    totalAvailByMonth[d.Month]+=d.AvailableNights;
+    shortByMonth[d.Month]+=d.Revenue_Short;
+    longByMonth[d.Month] +=d.Revenue_Long;
+    planOccByMonth[d.Month]+=(d.Occupancy_Plan||0)*d.AvailableNights;
+    if(d.AvailableNights>0) planAdrByMonth[d.Month]+=d.ADR_Plan*d.AvailableNights;
+  }
+  const revArr  = MONTHS.map(m=>Math.round(revByMonth[m]));
+  const planArr = MONTHS.map(m=>Math.round(planByMonth[m]));
+  const occArr  = MONTHS.map(m=>totalAvailByMonth[m]>0?parseFloat((data.filter(d=>d.Month===m).reduce((s,d)=>s+(lease==='SHORT'?d.RoomNights_Short:lease==='LONG'?d.RoomNights_Long:d.RoomNights),0)/totalAvailByMonth[m]*100).toFixed(1)):0);
+  const planOccArr=MONTHS.map(m=>totalAvailByMonth[m]>0?parseFloat((planOccByMonth[m]/totalAvailByMonth[m]).toFixed(1)):0);
+  const rnByM   = MONTHS.map(m=>data.filter(d=>d.Month===m).reduce((s,d)=>s+(lease==='SHORT'?d.RoomNights_Short:lease==='LONG'?d.RoomNights_Long:d.RoomNights),0));
+  const adrArr  = MONTHS.map((m,i)=>rnByM[i]>0?parseFloat((revByMonth[m]/rnByM[i]).toFixed(0)):0);
+  const planAdrArr=MONTHS.map(m=>totalAvailByMonth[m]>0?parseFloat((planAdrByMonth[m]/totalAvailByMonth[m]).toFixed(0)):0);
+  const shortArr= MONTHS.map(m=>Math.round(shortByMonth[m]));
+  const longArr = MONTHS.map(m=>Math.round(longByMonth[m]));
+
+  // Building type breakdown
+  const types = [...ALL_TYPES];
+  const typeRevOTB  = Object.fromEntries(types.map(t=>[t,data.filter(d=>d.BuildingType===t).reduce((s,d)=>s+(lease==='SHORT'?d.Revenue_Short:lease==='LONG'?d.Revenue_Long:d.Revenue),0)]));
+  const typeRevPlan = Object.fromEntries(types.map(t=>[t,data.filter(d=>d.BuildingType===t).reduce((s,d)=>s+d.Revenue_Plan,0)]));
+
+  const opts = (dark=false) => ({
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#1e2a3b',titleColor:'#f0f4ff',bodyColor:'#8ba3c7',borderColor:'#2a4060',borderWidth:1}},
+    scales:{x:{grid:{color:'rgba(31,48,80,.4)'},ticks:{color:'#4a6280',font:{size:10}}},
+             y:{grid:{color:'rgba(31,48,80,.4)'},ticks:{color:'#4a6280',font:{size:10}}}}
+  });
+
+  const MO = MONTHS.map(m=>m.slice(0,3));
+
+  destroyChart('revChart');
+  charts['revChart'] = new Chart(el('revChart'), {
+    type:'bar',
+    data:{labels:MO,datasets:[
+      {label:'OTB Revenue',data:revArr,backgroundColor:'rgba(201,162,39,.7)',borderColor:'#c9a227',borderWidth:1,borderRadius:3},
+      {label:'Plan',data:planArr,type:'line',borderColor:'#3b82f6',borderWidth:2,borderDash:[4,3],fill:false,pointRadius:0,tension:.3}
+    ]},
+    options:{...opts(),plugins:{...opts().plugins,legend:{display:true,labels:{color:'#8ba3c7',font:{size:10},boxWidth:12}}}}
+  });
+
+  destroyChart('occChart');
+  charts['occChart'] = new Chart(el('occChart'), {
+    type:'bar',
+    data:{labels:MO,datasets:[
+      {label:'OTB Occ%',data:occArr,backgroundColor:'rgba(20,184,166,.6)',borderRadius:3},
+      {label:'Plan',data:planOccArr,type:'line',borderColor:'#60a5fa',borderWidth:2,borderDash:[4,3],fill:false,pointRadius:0}
+    ]},
+    options:{...opts(),plugins:{...opts().plugins,legend:{display:true,labels:{color:'#8ba3c7',font:{size:10},boxWidth:12}}}}
+  });
+
+  destroyChart('adrChart');
+  charts['adrChart'] = new Chart(el('adrChart'), {
+    type:'line',
+    data:{labels:MO,datasets:[
+      {label:'OTB ADR',data:adrArr,borderColor:'#f59e0b',borderWidth:2,fill:false,tension:.3,pointRadius:3,pointBackgroundColor:'#f59e0b'},
+      {label:'Plan ADR',data:planAdrArr,borderColor:'#4a6280',borderWidth:1.5,borderDash:[4,3],fill:false,pointRadius:0}
+    ]},
+    options:{...opts(),plugins:{...opts().plugins,legend:{display:true,labels:{color:'#8ba3c7',font:{size:10},boxWidth:12}}}}
+  });
+
+  destroyChart('leaseChart');
+  charts['leaseChart'] = new Chart(el('leaseChart'), {
+    type:'bar',
+    data:{labels:MO,datasets:[
+      {label:'Short Term',data:shortArr,backgroundColor:'rgba(59,130,246,.7)',borderRadius:2},
+      {label:'Mid/Long',data:longArr,backgroundColor:'rgba(139,92,246,.7)',borderRadius:2}
+    ]},
+    options:{...opts(),plugins:{...opts().plugins,legend:{display:true,labels:{color:'#8ba3c7',font:{size:10},boxWidth:12}}},scales:{x:{stacked:true,...opts().scales.x},y:{stacked:true,...opts().scales.y}}}
+  });
+
+  destroyChart('typeChart');
+  const typeColors = {'Stabilized':'rgba(201,162,39,.7)','Ramp-up':'rgba(20,184,166,.7)','New':'rgba(239,68,68,.7)'};
+  charts['typeChart'] = new Chart(el('typeChart'), {
+    type:'bar',
+    data:{
+      labels:types,
+      datasets:[
+        {label:'OTB',data:types.map(t=>Math.round(typeRevOTB[t]||0)),backgroundColor:types.map(t=>typeColors[t]||'rgba(99,102,241,.7)'),borderRadius:4},
+        {label:'Plan',data:types.map(t=>Math.round(typeRevPlan[t]||0)),backgroundColor:'rgba(74,98,128,.4)',borderRadius:4}
+      ]
+    },
+    options:{...opts(),plugins:{...opts().plugins,legend:{display:true,labels:{color:'#8ba3c7',font:{size:10},boxWidth:12}}}}
+  });
+}
+
+function renderPickupTables(wFlat, mFlat, active){
+  const top10w = wFlat.sort((a,b)=>b.v-a.v).slice(0,10);
+  const top10m = mFlat.sort((a,b)=>b.v-a.v).slice(0,10);
+  el('weeklyPickupTbl').innerHTML  = top10w.map(x=>`<tr><td class="bld">${x.bld}</td><td class="month-col">${x.month}</td><td class="pickup-val">${fmt(x.v)}</td></tr>`).join('');
+  el('monthlyPickupTbl').innerHTML = top10m.map(x=>`<tr><td class="bld">${x.bld}</td><td class="month-col">${x.month}</td><td class="pickup-val">${fmt(x.v)}</td></tr>`).join('');
+}
+
+function renderTable(data){
+  const monthF = document.getElementById('monthFilter').value;
+  const lease  = document.getElementById('leaseFilter').value;
+  const months = monthF==='ALL'?MONTHS:[monthF];
+  
+  // Group by month, summing across buildings
+  const rows = months.map(m=>{
+    const md = data.filter(d=>d.Month===m);
+    if(!md.length) return null;
+    const rev     = md.reduce((s,d)=>s+(lease==='SHORT'?d.Revenue_Short:lease==='LONG'?d.Revenue_Long:d.Revenue),0);
+    const revPlan = md.reduce((s,d)=>s+d.Revenue_Plan,0);
+    const revLY   = md.reduce((s,d)=>s+d.Revenue_SDLY,0);
+    const avail   = md.reduce((s,d)=>s+d.AvailableNights,0);
+    const rn      = md.reduce((s,d)=>s+(lease==='SHORT'?d.RoomNights_Short:lease==='LONG'?d.RoomNights_Long:d.RoomNights),0);
+    const occ     = avail>0?rn/avail*100:0;
+    const occPlan = avail>0?md.reduce((s,d)=>s+(d.Occupancy_Plan||0)*d.AvailableNights,0)/avail:0;
+    const occLY   = avail>0?md.reduce((s,d)=>s+(d.Occupancy_LY||0)*d.AvailableNights,0)/avail:0;
+    const adr     = rn>0?rev/rn:0;
+    const adrPlan = avail>0?md.reduce((s,d)=>s+d.ADR_Plan*d.AvailableNights,0)/avail:0;
+    const adrLY   = md.reduce((s,d)=>s+d.ADR_SDLY,0)/Math.max(1,md.filter(d=>d.ADR_SDLY>0).length);
+    return {m,rev,revPlan,revLY,avail,rn,occ,occPlan,occLY,adr,adrPlan,adrLY,count:md.length};
+  }).filter(Boolean);
+
+  function fmtCell(v,plan,ly,isRev=false){
+    const d = dot(v,plan,ly);
+    const cls = revColor(v,plan,ly);
+    const vs  = plan>0?pct(v,plan):(ly>0?pct(v,ly):'—');
+    const vsPY= ly>0?pct(v,ly):'—';
+    const planV = isRev?fmtK(plan):plan>0?plan.toFixed(1)+'%':'—';
+    const lyV   = isRev?fmtK(ly):ly>0?ly.toFixed(1)+'%':'—';
+    return `<div class="mc"><span class="dot ${d}"></span><span class="v">${isRev?fmtK(v):v.toFixed(1)+(isRev?'':'%')}</span></div>`;
+  }
+
+  let html = '';
+  let totRev=0,totPlan=0,totRN=0,totAvail=0;
+  for(const r of rows){
+    totRev+=r.rev;totPlan+=r.revPlan;totRN+=r.rn;totAvail+=r.avail;
+    const dRev=dot(r.rev,r.revPlan,r.revLY);
+    const dOcc=dot(r.occ,r.occPlan,r.occLY);
+    const dADR=dot(r.adr,r.adrPlan,r.adrLY);
+    const vsRevPlan=r.revPlan>0?pct(r.rev,r.revPlan):'—';
+    const vsRevLY  =r.revLY>0?pct(r.rev,r.revLY):'—';
+    const vsOccPlan=r.occPlan>0?((r.occ-r.occPlan).toFixed(1))+'pp':'—';
+    const vsADRPlan=r.adrPlan>0?pct(r.adr,r.adrPlan):'—';
+    html += `<tr>
+      <td class="sticky month-name">${r.m}</td>
+      <td class="grp-border"><div class="mc"><span class="dot ${dRev}"></span><span class="v">${fmtK(r.rev)}</span></div></td>
+      <td><span class="v" style="color:var(--text2)">${fmtK(r.revPlan)}</span></td>
+      <td><span style="font-size:11px;color:var(--text3)">${fmtK(r.revLY)}</span></td>
+      <td><span class="vs ${revColor(r.rev,r.revPlan,r.revLY)}">${vsRevPlan}</span></td>
+      <td><span class="vs vs-na">${vsRevLY}</span></td>
+      <td class="grp-border"><div class="mc"><span class="dot ${dOcc}"></span><span class="v">${r.occ.toFixed(1)}%</span></div></td>
+      <td><span class="v" style="color:var(--text2)">${r.occPlan.toFixed(1)}%</span></td>
+      <td><span style="font-size:11px;color:var(--text3)">${r.occLY.toFixed(1)}%</span></td>
+      <td><span class="vs ${r.occPlan>0?(r.occ>=r.occPlan*0.9?'vs-ok':r.occ>=r.occPlan*0.7?'vs-warn':'vs-bad'):'vs-na'}">${vsOccPlan}</span></td>
+      <td><span class="vs vs-na">—</span></td>
+      <td class="grp-border"><div class="mc"><span class="dot ${dADR}"></span><span class="v">€${Math.round(r.adr)}</span></div></td>
+      <td><span class="v" style="color:var(--text2)">€${Math.round(r.adrPlan)}</span></td>
+      <td><span style="font-size:11px;color:var(--text3)">€${Math.round(r.adrLY)}</span></td>
+      <td><span class="vs ${revColor(r.adr,r.adrPlan,r.adrLY)}">${vsADRPlan}</span></td>
+      <td><span class="vs vs-na">—</span></td>
+    </tr>`;
+  }
+  // Total row
+  const totOcc=totAvail>0?totRN/totAvail*100:0;
+  const totADR=totRN>0?totRev/totRN:0;
+  html += `<tr class="total-row">
+    <td class="sticky month-name">Total / Avg</td>
+    <td class="grp-border"><span class="v">${fmtK(totRev)}</span></td>
+    <td><span class="v" style="color:var(--text2)">${fmtK(totPlan)}</span></td>
+    <td colspan="3"></td>
+    <td class="grp-border"><span class="v">${totOcc.toFixed(1)}%</span></td>
+    <td colspan="4"></td>
+    <td class="grp-border"><span class="v">€${Math.round(totADR)}</span></td>
+    <td colspan="4"></td>
+  </tr>`;
+  el('mainTbody').innerHTML = html;
+}
+
+function updateNarratives(data, active, totalRev, totalPlan, ytdRev, ytdOcc, ytdOccPlan, totalW, totalM30, wFlat, mFlat, lease){
+  // Helper: build an insight box HTML string
+  function ins(color, icon, title, body){
+    return `<div class="ins-box ins-${color}"><div class="ins-icon">${icon}</div><div><div class="ins-title">${title}</div><div class="ins-body">${body}</div></div></div>`;
+  }
+
+  // Per-building aggregates from filtered data
+  const byBld = {};
+  for(const d of data){
+    if(!byBld[d.Building]) byBld[d.Building] = {rev:0,plan:0,rn:0,avail:0,adr:0,btype:d.BuildingType};
+    const rev = lease==='SHORT'?d.Revenue_Short:lease==='LONG'?d.Revenue_Long:d.Revenue;
+    const rn  = lease==='SHORT'?d.RoomNights_Short:lease==='LONG'?d.RoomNights_Long:d.RoomNights;
+    byBld[d.Building].rev  += rev;
+    byBld[d.Building].plan += d.Revenue_Plan;
+    byBld[d.Building].rn   += rn;
+    byBld[d.Building].avail+= d.AvailableNights;
+  }
+  // Add ADR
+  for(const b of Object.values(byBld)){
+    b.adr = b.rn>0 ? b.rev/b.rn : 0;
+    b.occ = b.avail>0 ? b.rn/b.avail*100 : 0;
+    b.vsPlan = b.plan>0 ? (b.rev/b.plan-1)*100 : null;
+  }
+  const blds = Object.entries(byBld).filter(([,v])=>v.plan>0||v.rev>0);
+  const byRev = [...blds].sort((a,b)=>b[1].rev-a[1].rev);
+  const byGap = [...blds].filter(([,v])=>v.plan>0).sort((a,b)=>(a[1].vsPlan??0)-(b[1].vsPlan??0));
+  const byOcc = [...blds].sort((a,b)=>b[1].occ-a[1].occ);
+  const byADR = [...blds].filter(([,v])=>v.adr>0).sort((a,b)=>b[1].adr-a[1].adr);
+
+  const portPct = totalPlan>0 ? (totalRev/totalPlan*100).toFixed(0) : '—';
+  const onTrack = totalPlan>0 && totalRev/totalPlan >= 0.9;
+
+  // ── Revenue chart insights ──
+  let revBoxes = '';
+  if(byRev.length>0){
+    const top = byRev[0];
+    const topPct = top[1].plan>0 ? `${(top[1].rev/top[1].plan*100).toFixed(0)}% of plan` : 'no plan';
+    revBoxes += ins('green','▲',`${top[0]} leads at ${fmtK(top[1].rev)}`, topPct);
+  }
+  if(byGap.length>0){
+    const worst = byGap[0];
+    const pct = worst[1].vsPlan.toFixed(0);
+    const color = worst[1].vsPlan < -30 ? 'red' : worst[1].vsPlan < -10 ? 'yellow' : 'green';
+    revBoxes += ins(color, pct<-30?'⚠':'↓', `${worst[0]} furthest below plan`, `${pct}% vs budget — ${fmtK(worst[1].plan)} targeted`);
+  }
+  revBoxes += ins(onTrack?'green':'yellow', onTrack?'✓':'~',
+    `Portfolio at ${portPct}% of plan`, `${fmtK(totalRev)} OTB vs ${fmtK(totalPlan)} budget`);
+  el('narr_rev').innerHTML = revBoxes;
+
+  // ── Occupancy chart insights ──
+  let occBoxes = '';
+  const occDelta = (ytdOcc - ytdOccPlan).toFixed(1);
+  const occColor = parseFloat(occDelta) >= 0 ? 'green' : parseFloat(occDelta) > -5 ? 'yellow' : 'red';
+  occBoxes += ins(occColor, parseFloat(occDelta)>=0?'▲':'▼',
+    `YTD occupancy ${ytdOcc.toFixed(1)}%`,
+    `${parseFloat(occDelta)>=0?'+':''}${occDelta}pp vs ${ytdOccPlan.toFixed(1)}% plan`);
+  if(byOcc.length>0){
+    const topO = byOcc[0];
+    occBoxes += ins('teal','⬛',`${topO[0]} highest at ${topO[1].occ.toFixed(0)}%`,
+      `${Math.round(topO[1].rn)} room nights on ${topO[1].avail} available`);
+  }
+  if(byOcc.length>1){
+    const lowO = byOcc[byOcc.length-1];
+    if(lowO[1].occ < 50){
+      occBoxes += ins('blue','ℹ',`${lowO[0]} at ${lowO[1].occ.toFixed(0)}% — capacity opportunity`,
+        `${Math.round(lowO[1].avail - lowO[1].rn)} nights still available`);
+    }
+  }
+  el('narr_occ').innerHTML = occBoxes;
+
+  // ── ADR chart insights ──
+  let adrBoxes = '';
+  const blendedADR = data.reduce((s,d)=>s+(lease==='SHORT'?d.RoomNights_Short:lease==='LONG'?d.RoomNights_Long:d.RoomNights),0);
+  const blendedRev = totalRev;
+  const portADR = blendedADR>0 ? blendedRev/blendedADR : 0;
+  const planADRwtd = data.reduce((s,d)=>s+d.ADR_Plan*d.AvailableNights,0)/Math.max(1,data.reduce((s,d)=>s+d.AvailableNights,0));
+  const adrVsPlan = planADRwtd>0 ? (portADR/planADRwtd-1)*100 : null;
+  if(byADR.length>0){
+    const topA = byADR[0];
+    adrBoxes += ins('gold' in {'gold':1}?'yellow':'yellow','★',`${topA[0]} premium leader`,`€${Math.round(topA[1].adr)}/night ADR`);
+  }
+  adrBoxes += ins(adrVsPlan===null?'blue':adrVsPlan>=0?'green':'yellow',
+    adrVsPlan!==null&&adrVsPlan>=0?'▲':'▼',
+    `Blended ADR €${Math.round(portADR)}`,
+    adrVsPlan!==null ? `${adrVsPlan>=0?'+':''}${adrVsPlan.toFixed(1)}% vs €${Math.round(planADRwtd)} budget` : 'no budget reference');
+  if(byADR.length>1){
+    const lowA = byADR[byADR.length-1];
+    adrBoxes += ins('blue','ℹ',`${lowA[0]} at €${Math.round(lowA[1].adr)}/night`,`entry-level positioning in portfolio`);
+  }
+  el('narr_adr').innerHTML = adrBoxes;
+
+  // ── Lease chart insights ──
+  const totShort = data.reduce((s,d)=>s+d.Revenue_Short,0);
+  const totLong  = data.reduce((s,d)=>s+d.Revenue_Long,0);
+  const shortPct = totShort+totLong>0 ? (totShort/(totShort+totLong)*100).toFixed(0) : 0;
+  let leaseBoxes = '';
+  leaseBoxes += ins('blue','⬛',`Short term ${shortPct}% of revenue`,`${fmtK(totShort)} short vs ${fmtK(totLong)} mid/long`);
+  const shortBlds = [...blds].filter(([,v])=>v.plan>0).sort((a,b)=>{
+    const as=data.filter(d=>d.Building===a[0]).reduce((s,d)=>s+d.Revenue_Short,0);
+    const bs=data.filter(d=>d.Building===b[0]).reduce((s,d)=>s+d.Revenue_Short,0);
+    return bs-as;
+  });
+  if(shortBlds.length>0){
+    const topS = shortBlds[0][0];
+    const topSrev = data.filter(d=>d.Building===topS).reduce((s,d)=>s+d.Revenue_Short,0);
+    leaseBoxes += ins('green','▲',`${topS} top short-term contributor`,`${fmtK(topSrev)} from short stays`);
+  }
+  const longBlds = [...blds].filter(([,v])=>data.filter(d=>d.Building===v[0]||d.Building===v).reduce((s,d)=>s+d.Revenue_Long,0)>0);
+  const longRev = data.reduce((s,d)=>s+d.Revenue_Long,0);
+  if(longRev>0) leaseBoxes += ins('purple','⬛',`Mid/Long at ${fmtK(longRev)}`,`stable baseline across portfolio`);
+  el('narr_lease').innerHTML = leaseBoxes;
+
+  // ── Building type chart insights ──
+  const typeRevs = {};
+  const typePlans = {};
+  for(const [b,v] of blds){
+    const t = v.btype||'Other';
+    typeRevs[t]  = (typeRevs[t]||0)  + v.rev;
+    typePlans[t] = (typePlans[t]||0) + v.plan;
+  }
+  let typeBoxes = '';
+  for(const [t, rev] of Object.entries(typeRevs).sort((a,b)=>b[1]-a[1])){
+    const plan = typePlans[t]||0;
+    const pct = plan>0?(rev/plan*100).toFixed(0):null;
+    const color = pct===null?'blue':parseFloat(pct)>=90?'green':parseFloat(pct)>=70?'yellow':'red';
+    const icon  = pct===null?'ℹ':parseFloat(pct)>=90?'✓':parseFloat(pct)>=70?'~':'⚠';
+    typeBoxes += ins(color, icon, `${t}: ${fmtK(rev)}`, pct?`${pct}% of ${fmtK(plan)} plan`:'ramping up');
+  }
+  el('narr_type').innerHTML = typeBoxes;
+
+  // ── Pickup insights ──
+  const topWBld = wFlat.length>0?[...wFlat].sort((a,b)=>b.v-a.v)[0]:null;
+  const topMBld = mFlat.length>0?[...mFlat].sort((a,b)=>b.v-a.v)[0]:null;
+  let wpickBoxes = '';
+  wpickBoxes += ins(totalW>0?'green':'blue', totalW>0?'▲':'—',
+    `Weekly pickup ${fmtK(totalW)}`, totalW>0?`across ${new Set(wFlat.map(x=>x.bld)).size} buildings`:'no new reservations this week');
+  if(topWBld) wpickBoxes += ins('green','★',`${topWBld.bld} leads this week`,`${fmtK(topWBld.v)} in ${topWBld.month}`);
+  el('narr_wpick').innerHTML = wpickBoxes;
+
+  let mpickBoxes = '';
+  mpickBoxes += ins(totalM30>0?'purple':'blue','⬛',`30-day pipeline ${fmtK(totalM30)}`,
+    totalM30>0?`across ${new Set(mFlat.map(x=>x.bld)).size} buildings`:'no bookings in last 30 days');
+  if(topMBld) mpickBoxes += ins('purple','★',`${topMBld.bld} strongest mover`,`${fmtK(topMBld.v)} in ${topMBld.month}`);
+  el('narr_mpick').innerHTML = mpickBoxes;
+}
+
+
+function el(id){return document.getElementById(id);}
+function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+
+// Dropdown init
+function toggleDD(id){document.getElementById(id).classList.toggle('open');}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.dropdown-wrap')) document.querySelectorAll('.dd-menu').forEach(d=>d.classList.remove('open'));
+});
+
+function initDropdown(items, menuId, triggerId, selSet, allSet, onchange){
+  const menu = document.getElementById(menuId);
+  items.forEach(item=>{
+    const d = document.createElement('div');
+    d.className='dd-item';
+    const cb = document.createElement('input');
+    cb.type='checkbox'; cb.checked=true; cb.dataset.val=item;
+    cb.addEventListener('change',()=>{
+      cb.checked?selSet.add(item):selSet.delete(item);
+      document.getElementById(triggerId).textContent = selSet.size===allSet.size?`All ${triggerId.includes('bld')?'Buildings':'Types'} ▾`:`${selSet.size} selected ▾`;
+      onchange();
+    });
+    d.appendChild(cb);
+    d.appendChild(document.createTextNode(item));
+    menu.appendChild(d);
+  });
+}
+
+function selAll(which){
+  const [set,all,id,trig] = which==='bld'?[selBuildings,ALL_BUILDINGS,'bldMenu','bldTrigger']:[selTypes,ALL_TYPES,'typeMenu','typeTrigger'];
+  all.forEach(x=>set.add(x));
+  document.querySelectorAll(`#${id} input[type=checkbox]`).forEach(c=>c.checked=true);
+  document.getElementById(trig).textContent = which==='bld'?'All Buildings ▾':'All Types ▾';
+  render();
+}
+function selNone(which){
+  const [set,id,trig] = which==='bld'?[selBuildings,'bldMenu','bldTrigger']:[selTypes,'typeMenu','typeTrigger'];
+  set.clear();
+  document.querySelectorAll(`#${id} input[type=checkbox]`).forEach(c=>c.checked=false);
+  document.getElementById(trig).textContent = '0 selected ▾';
+  render();
+}
+
+initDropdown(ALL_BUILDINGS,'bldMenu','bldTrigger',selBuildings,new Set(ALL_BUILDINGS),render);
+initDropdown(ALL_TYPES,   'typeMenu','typeTrigger',selTypes,   new Set(ALL_TYPES),   render);
+render();
+</script>
+</body>
+<
